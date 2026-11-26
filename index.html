@@ -26,13 +26,13 @@
 :root{
   --bg:#0c0c0e;--s1:#131316;--s2:#1a1a1f;--s3:#222228;--border:#2d2d35;
   --red:#c0152a;--red2:#e63946;--red-dim:rgba(192,21,42,.12);--red-glow:rgba(192,21,42,.25);
-  --muted:#6b7280;--text:#f0ece8;--success:#22c55e;--warn:#f59e0b;--info:#38bdf8;
+  --muted:#a1a1aa;--text:#f0ece8;--success:#22c55e;--warn:#f59e0b;--info:#38bdf8;
   --r:12px;--rs:8px;--rl:18px;
 }
 body.light-theme{
   --bg:#f2f2f5;--s1:#ffffff;--s2:#e9e9ef;--s3:#dddde6;--border:#c8c8d8;
   --red:#c0152a;--red2:#e63946;--red-dim:rgba(192,21,42,.08);--red-glow:rgba(192,21,42,.12);
-  --muted:#7777aa;--text:#1a1a2e;--success:#16a34a;--warn:#d97706;--info:#0284c7;
+  --muted:#5b5b75;--text:#1a1a2e;--success:#16a34a;--warn:#d97706;--info:#0284c7;
 }
 body.light-theme .sidebar{background:#fff;border-right:1px solid #dddde6;}
 body.light-theme input,body.light-theme select,body.light-theme textarea{background:#fff;color:#1a1a2e;border-color:#c8c8d8;}
@@ -1031,6 +1031,33 @@ a.contact-link:hover{text-decoration:underline;}
 .l-card.l-card-prospect{border-color:rgba(192,21,42,.4);background:linear-gradient(135deg,var(--s1),rgba(192,21,42,.05));}
 .l-card.l-card-prospect:hover{border-color:var(--red);}
 .l-card .l-badge{display:inline-block;font-size:9px;background:var(--red);color:#fff;padding:1px 7px;border-radius:20px;margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase;}
+
+/* ── Améliorations : icônes fines, records, tutoriel, gris lisibles ── */
+.ei-w{display:inline-flex;vertical-align:-.16em;line-height:1}
+.ei-ic{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ei .ei-ic,.empty .ei .ei-ic{stroke-width:1.4;opacity:.75}
+.pr-box{text-align:left;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.45);border-radius:var(--rs);padding:12px 14px;margin:0 0 14px}
+.pr-hd{font-family:'Oswald',sans-serif;font-size:15px;font-weight:700;letter-spacing:.5px;color:#eab308;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.pr-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid rgba(234,179,8,.2)}
+.pr-n{font-size:13px;font-weight:800}
+.pr-v{font-family:'Oswald',sans-serif;font-size:16px;font-weight:700;text-align:right;white-space:nowrap}
+.pr-v small{display:block;font-family:inherit;font-size:10px;font-weight:600;color:var(--muted)}
+#tuto-ov{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+#tuto-ov.open{display:flex}
+@media(min-width:600px){#tuto-ov{align-items:center}}
+.tuto-card{width:100%;max-width:400px;background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:26px 22px 20px;text-align:center;animation:tutoIn .25s ease}
+@keyframes tutoIn{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.tuto-card{animation:none}}
+.tuto-ic{width:64px;height:64px;margin:0 auto 12px;border-radius:18px;background:var(--red-dim);color:var(--red);display:flex;align-items:center;justify-content:center}
+.tuto-ic .ei-ic{width:34px;height:34px;stroke-width:1.7}
+.tuto-step{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:1px}
+.tuto-t{font-family:'Oswald',sans-serif;font-size:24px;font-weight:700;letter-spacing:.5px;margin:4px 0 8px}
+.tuto-d{font-size:14px;line-height:1.6;color:var(--text);opacity:.9}
+.tuto-dots{display:flex;justify-content:center;gap:6px;margin:18px 0}
+.tuto-dots span{width:7px;height:7px;border-radius:50%;background:var(--s3)}
+.tuto-dots span.on{background:var(--red);width:20px;border-radius:4px}
+.tuto-btns{display:flex;gap:10px}
+.tuto-btns .btn{flex:1;justify-content:center;min-height:46px;font-size:14px}
 </style>
   <!-- Firebase SDK -->
   <script type="module">
@@ -2074,8 +2101,113 @@ const DEFAULT_STATE={
   templates:[],
 };
 
+
+// ── Icônes fines : remplacent automatiquement les emojis de l'interface ──
+const _IC={
+check:'M5 12.5l4.5 4.5L19 7.5',x:'M6 6l12 12M18 6L6 18',
+clipboard:'M9 3.5h6v3H9zM8 5H6.5A1.5 1.5 0 0 0 5 6.5v13A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17.5 5H16M8.5 11.5h7M8.5 15.5h5',
+pencil:'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',
+calendar:'M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM4 10h16M8 3v4M16 3v4',
+trash:'M4 7h16M9 7V4.5h6V7M6 7l1 13h10l1-13M10 11v6M14 11v6',
+bulb:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2v.1h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z',
+timer:'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4.5l2.5 1.5M9.5 2.5h5',
+chat:'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z',
+refresh:'M19.5 10A8 8 0 0 0 5 7.5M4 4v4h4M4.5 14A8 8 0 0 0 19 16.5M20 20v-4h-4',
+target:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 12.6a.6.6 0 1 0 0-1.2.6.6 0 0 0 0 1.2z',
+alert:'M12 4L2.5 20h19zM12 10v4.5M12 17.5v.3',
+chart:'M4 20h16M7 20v-6M12 20V8M17 20v-9',
+bolt:'M13 3L5 13.5h6L10 21l9-11h-6z',
+ruler:'M3 15.5L15.5 3 21 8.5 8.5 21zM7 12l2 2M10 9l2 2M13 6l2 2',
+ticket:'M4 7.5h16v3a1.5 1.5 0 0 0 0 3v3H4v-3a1.5 1.5 0 0 0 0-3zM14.5 7.5v9',
+up:'M3 17l6-6 4 4 8-8M15 7h6v6',down:'M3 7l6 6 4-4 8 8M15 17h6v-6',
+mobile:'M8 3h8a1.5 1.5 0 0 1 1.5 1.5v15A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5v-15A1.5 1.5 0 0 1 8 3zM11 18h2',
+plate:'M12 19.5a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+dumbbell:'M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11',
+money:'M3 7h18v10H3zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6 10v4M18 10v4',
+link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+note:'M6 3.5h8l4 4v13H6zM14 3.5v4h4M9 12h6M9 16h4',
+moon:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+sunrise:'M4 18.5h16M7 18.5a5 5 0 0 1 10 0M12 5v4M5 10.5l1.8 1.3M19 10.5l-1.8 1.3',
+sun:'M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+search:'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20',
+mail:'M3.5 6h17v12h-17zM4 7l8 6 8-6',
+book:'M12 6.5c-2-1.6-4.7-2-8-1.6v13.2c3.3-.4 6 0 8 1.6 2-1.6 4.7-2 8-1.6V4.9c-3.3-.4-6 0-8 1.6zM12 6.5v13.2',
+star:'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z',
+camera:'M4 8h3.5L9 5.5h6L16.5 8H20v11H4zM12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z',
+clip:'M8 12.5l6.5-6.5a3 3 0 0 1 4.2 4.2l-8 8a5 5 0 0 1-7-7l7.5-7.5',
+lock:'M6 11h12v9.5H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',unlock:'M6 11h12v9.5H6zM8.5 11V8a3.5 3.5 0 0 1 6.8-1.2',
+video:'M3.5 6.5h12v11h-12zM15.5 10.5l5-3v9l-5-3',
+arrow:'M4 12h15M13 6l6 6-6 6',
+tag:'M3.5 12.5V4H12l8.5 8.5-8 8zM8 8.5h.01',
+user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5',
+users:'M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20c0-3.4 2.7-5.8 6-5.8s6 2.4 6 5.8M16 4.8a3.5 3.5 0 0 1 0 6.6M17.5 14.4c2 .7 3.5 2.6 3.5 5.6',
+folder:'M3.5 6.5A1.5 1.5 0 0 1 5 5h4.5l2 2.5H19a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18z',
+file:'M6.5 3.5H14l4.5 4.5v12.5h-12zM14 3.5V8h4.5',
+flame:'M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.2 3.4-8.3.9 1.5 1.6 2.4 2.8 3 .2-2.8 1.6-5 3.8-6.5-.3 3.2 1.1 4.6 2.3 6.4.9 1.4 1.2 2.6 1.2 4.1 0 4-2.9 7.5-7 7.5z',
+sad:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 16.2c1-1.1 2.2-1.7 3.5-1.7s2.5.6 3.5 1.7M9 10h.01M15 10h.01',
+neutral:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 15.5h7M9 10h.01M15 10h.01',
+smile:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14c1 1.3 2.2 2 3.5 2s2.5-.7 3.5-2M9 10h.01M15 10h.01',
+grin:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM7.5 13.5h9a4.5 4.5 0 0 1-9 0zM9 9.5h.01M15 9.5h.01',
+trophy:'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M10 17h4v3.5',
+scale:'M12 4v16M5 20h14M5.5 7h13M5.5 7l-3 6a3 3 0 0 0 6 0zM18.5 7l-3 6a3 3 0 0 0 6 0z',
+cloud:'M7 18.5a4.5 4.5 0 0 1-.4-9 6 6 0 0 1 11.4 1.5 3.75 3.75 0 0 1-.5 7.5z',
+save:'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
+pin:'M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+bell:'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0',
+pause:'M9 5v14M15 5v14',flag:'M5 21V4M5 4h12l-2 4 2 4H5',
+eye:'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+upload:'M12 15V4M7.5 8.5L12 4l4.5 4.5M4 15v5h16v-5',
+phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',
+card:'M3 6h18v12H3zM3 10h18',plus:'M12 5v14M5 12h14',
+home:'M4 11l8-7 8 7v9H4zM10 20v-5h4v5',
+gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
+drop:'M12 3.5s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+key:'M8 15.5a4 4 0 1 1 3.4-6.1H21v3h-2v2.5h-3V12.4h-4.6A4 4 0 0 1 8 15.5z',
+menu:'M4 7h16M4 12h16M4 17h16',
+dot:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'
+};
+// emoji → [icône, couleur facultative]
+const _EM2IC={'✅':['check','var(--success)'],'☑️':['check','var(--success)'],'👌':['check'],'❌':['x','#ef4444'],'✖':['x'],
+'📋':['clipboard'],'✏️':['pencil'],'✏':['pencil'],'📅':['calendar'],'🗓':['calendar'],'🗓️':['calendar'],'📆':['calendar'],'🗑':['trash'],'🗑️':['trash'],
+'💡':['bulb','var(--warn)'],'⏱':['timer'],'⏱️':['timer'],'⏳':['timer'],'⏰':['timer'],'🕐':['timer'],'💬':['chat'],'🔄':['refresh'],'🔁':['refresh'],
+'🎯':['target'],'⚠️':['alert','var(--warn)'],'⚠':['alert','var(--warn)'],'📊':['chart'],'⚡':['bolt'],'📏':['ruler'],'📐':['ruler'],'🎟':['ticket'],'🎟️':['ticket'],'🎫':['ticket'],
+'📈':['up','var(--success)'],'🚀':['up'],'↗':['up'],'📉':['down'],'↘':['down'],'🔻':['down'],'📱':['mobile'],'📲':['mobile'],'🍽️':['plate'],'🍽':['plate'],'🥗':['plate'],
+'🏋️':['dumbbell'],'🏋':['dumbbell'],'💪':['dumbbell'],'💶':['money'],'💳':['card'],'🔗':['link'],'📝':['note'],'📓':['note'],'🌙':['moon'],'😴':['moon'],'💤':['moon'],'🛌':['moon'],
+'🌅':['sunrise'],'☀️':['sun'],'🔍':['search'],'📧':['mail'],'📩':['mail'],'📖':['book'],'📚':['book'],'📜':['file'],'⭐':['star','var(--warn)'],
+'📸':['camera'],'📷':['camera'],'📎':['clip'],'🔒':['lock'],'🔓':['unlock'],'🎬':['video'],'🎥':['video'],'➡️':['arrow'],'🏷️':['tag'],'🏷':['tag'],
+'👤':['user'],'🪪':['user'],'👥':['users'],'📂':['folder'],'📁':['folder'],'📄':['file'],'🔥':['flame','#f97316'],
+'😓':['sad'],'😰':['sad'],'😵':['sad'],'😐':['neutral'],'🙂':['smile'],'😊':['smile'],'🏆':['trophy','var(--warn)'],'🎉':['trophy','var(--warn)'],'🏁':['flag'],
+'⚖️':['scale'],'☁️':['cloud'],'💾':['save'],'📍':['pin'],'🔔':['bell'],'⏸':['pause'],'👁':['eye'],'📤':['upload'],'📞':['phone'],'➕':['plus'],
+'🏠':['home'],'⚙️':['gear'],'💧':['drop'],'🔑':['key'],'🟢':['dot','#22c55e'],'🟡':['dot','#eab308'],'🔴':['dot','#ef4444']};
+function _icSvg(n,col){ const d=_IC[n]; if(!d) return ''; return `<svg class="ei-ic" viewBox="0 0 24 24" aria-hidden="true"${col?` style="color:${col}"`:''}><path d="${d}"/></svg>`; }
+const _EM_RE=new RegExp('('+Object.keys(_EM2IC).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\uFE0F?','g');
+const _EM_SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','OPTION','SELECT','INPUT','TITLE','NOSCRIPT']);
+function _emojiToIcons(root){
+  if(!root) return;
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){
+    if(!n.nodeValue||!_EM_RE.test(n.nodeValue)){ _EM_RE.lastIndex=0; return NodeFilter.FILTER_REJECT; } _EM_RE.lastIndex=0;
+    let p=n.parentNode; while(p&&p!==document.body){ if(_EM_SKIP.has(p.nodeName)||p.isContentEditable||(p.classList&&p.classList.contains('no-ic'))) return NodeFilter.FILTER_REJECT; p=p.parentNode; }
+    return NodeFilter.FILTER_ACCEPT; }});
+  const list=[]; let n; while((n=w.nextNode())) list.push(n);
+  list.forEach(t=>{
+    const parts=t.nodeValue.split(_EM_RE); if(parts.length<2) return;
+    const frag=document.createDocumentFragment();
+    parts.forEach((part,i)=>{
+      if(i%2===1){ const m=_EM2IC[part]||_EM2IC[part.replace(/️$/,'')]; if(m){ const sp=document.createElement('span'); sp.className='ei-w'; sp.innerHTML=_icSvg(m[0],m[1]); frag.appendChild(sp); return; } }
+      if(part) frag.appendChild(document.createTextNode(part.replace(/^️/,'')));
+    });
+    t.parentNode.replaceChild(frag,t);
+  });
+}
+let _emQ=new Set(),_emRaf=0;
+function _emFlush(){ _emRaf=0; const q=[..._emQ]; _emQ.clear(); q.forEach(n=>{ if(n.isConnected) _emojiToIcons(n.nodeType===3?n.parentNode:n); }); }
+new MutationObserver(ms=>{ ms.forEach(m=>{ if(m.type==='characterData') _emQ.add(m.target); else m.addedNodes.forEach(a=>{ if(a.nodeType===1||a.nodeType===3) _emQ.add(a); }); }); if(_emQ.size&&!_emRaf) _emRaf=requestAnimationFrame(_emFlush); })
+  .observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+document.addEventListener('DOMContentLoaded',()=>_emojiToIcons(document.body));
+
 // Boot: wait for Firebase to load, then init S
 let S = loadState(); // immediate local load so app is usable offline
+try{ if(typeof _pendMerge==='function' && _pendMerge()) localStorage.setItem('cs_v5',JSON.stringify(S)); }catch(e){}
 // Photos des recettes par défaut (images/recettes/<id>.jpg)
 const RECIPE_PHOTOS={rd1:1,rd2:1,rd3:1,rd4:1,rd5:1,rd6:1,rd7:1,rd8:1,rd9:1,rd10:1,rd11:1,rd12:1,rd13:1,rd14:1,rd15:1,rd16:1,rd17:1,rd18:1,rd19:1,rd20:1}; // rd1-5 : Canva IA · rd6-20 : Unsplash (licence libre)
 function _applyRecipePhotos(){
@@ -2121,18 +2253,52 @@ function loadState(){
 
 // Debounced Firebase save — avoid hammering DB on every keystroke
 let _saveTimer=null;
+// ── Hors ligne : copie de secours des données du coaché tant qu'elles ne sont pas envoyées ──
+function _clientCtx(){ return currentClient && document.getElementById('client-app')?.classList.contains('active') ? currentClient.id : null; }
+function _pendWrite(){
+  const cid=_clientCtx(); if(cid==null) return;
+  try{ localStorage.setItem('cs_pending',JSON.stringify({cid,ts:Date.now(),
+    logs:(S.logs||{})[cid]||{}, done:(S.doneSeances||{})[cid]||{}, fb:(S.feedbacks||{})[cid]||[],
+    repl:(S.exoReplacements||{})[cid]||{}, cl:(S.clients||[]).find(c=>c.id===cid)?.measurements||null })); }catch(e){}
+}
+function _pendRead(){ try{ return JSON.parse(localStorage.getItem('cs_pending')||'null'); }catch(e){ return null; } }
+function _pendClear(sentAt){ const p=_pendRead(); if(p&&p.ts<=sentAt){ try{localStorage.removeItem('cs_pending');}catch(e){} } }
+// Ajoute au state ce qui n'a pas encore été envoyé (sans rien effacer) ; renvoie true si quelque chose a été ajouté
+function _pendMerge(){
+  const p=_pendRead(); if(!p||p.cid==null) return false;
+  let ch=false; const cid=p.cid;
+  const addKeys=(root,src)=>{ if(!src) return; S[root]=S[root]||{}; S[root][cid]=S[root][cid]||{}; Object.keys(src).forEach(k=>{ if(!(k in S[root][cid])){ S[root][cid][k]=src[k]; ch=true; } }); };
+  addKeys('logs',p.logs); addKeys('doneSeances',p.done); addKeys('exoReplacements',p.repl);
+  if(p.fb&&p.fb.length){ S.feedbacks=S.feedbacks||{}; const arr=S.feedbacks[cid]=S.feedbacks[cid]||[]; p.fb.forEach(f=>{ if(!arr.some(x=>x.date===f.date&&x.text===f.text)){ arr.push(f); ch=true; } }); }
+  if(p.cl){ const c=(S.clients||[]).find(x=>x.id===cid); if(c){ c.measurements=c.measurements||[]; p.cl.forEach(m=>{ if(!c.measurements.some(x=>JSON.stringify(x)===JSON.stringify(m))){ c.measurements.push(m); ch=true; } }); } }
+  return ch;
+}
+function _setSyncBadge(state){
+  const badge=document.getElementById('sync-badge'); if(!badge) return;
+  if(state==='sync'){badge.textContent='⏳ Sync...';badge.className='sync-badge syncing';}
+  else if(state==='ok'){badge.textContent='☁️ Connecté';badge.className='sync-badge';}
+  else {badge.textContent='⚠️ Hors ligne';badge.className='sync-badge error';}
+}
+window.addEventListener('online',()=>{ if(_pendRead()){ if(_pendMerge()){ try{localStorage.setItem('cs_v5',JSON.stringify(S));}catch(e){} } saveState(); } });
+window.addEventListener('offline',()=>_setSyncBadge('off'));
+
 function saveState(){
   // Always save locally immediately
   localStorage.setItem('cs_v5',JSON.stringify(S));
+  _pendWrite();
+  // Côté coaché sans réseau : on garde tout sur le téléphone, envoi au retour du réseau
+  if(_clientCtx()!=null && navigator.onLine===false){ clearTimeout(_saveTimer); _setSyncBadge('off'); return; }
   // Debounce Firebase save by 1.5s
   clearTimeout(_saveTimer);
   _saveTimer=setTimeout(()=>{
     if(window._fbDoc && window._fbSetDoc){
       const badge = document.getElementById('sync-badge');
     if(badge){badge.textContent='⏳ Sync...';badge.className='sync-badge syncing';}
-    window._fbSetDoc(window._fbDoc, {state: JSON.stringify(S), updatedAt: Date.now()})
+    const _sentAt=Date.now();
+    window._fbSetDoc(window._fbDoc, {state: JSON.stringify(S), updatedAt: _sentAt})
         .then(()=>{
           console.log('☁️ Synced to Firebase');
+          _pendClear(_sentAt);
           if(badge){badge.textContent='☁️ Connecté';badge.className='sync-badge';}
         })
         .catch(e=>{
@@ -2150,7 +2316,9 @@ window._applyRemoteState = function(remoteState){
   // Only sync if not currently editing (no modal open)
   if(document.querySelector('.modal-overlay.active')) return;
   Object.assign(S, remoteState);
+  const _merged=_pendMerge();
   localStorage.setItem('cs_v5', JSON.stringify(S));
+  if(_merged) saveState();
   if(wasCoachLoggedIn){ try{renderStats();renderDashboard();}catch(e){} }
   if(wasClientLoggedIn){ try{renderClientProg();}catch(e){} }
   if(wasCoachLoggedIn && $('tp-planning')?.classList.contains('active')){ try{renderPlanning();}catch(e){} }
@@ -6667,6 +6835,34 @@ function resetAll(){confirm2('Réinitialiser toutes les données ?','',()=>{loca
 // ════════════════════════════════════════════
 // CLIENT APP
 // ════════════════════════════════════════════
+
+// ── Mini-tutoriel (une seule fois par coaché) ──
+const _TUTO=[
+  {t:'Ton programme',d:'Tes séances de la semaine sont dans <b>Mon programme</b>. Choisis la semaine, puis la séance du jour.',i:'dumbbell'},
+  {t:'Noter ta séance',d:'Pour chaque série, indique tes répétitions et ta charge, puis coche-la. En bas, appuie sur <b>Valider la séance</b> : tes records s\'affichent dans le récap.',i:'check'},
+  {t:'Le menu ☰',d:'En haut à gauche : nutrition et recettes, répertoire des exercices, réserver une séance, contacter ton coach et ton profil.',i:'menu'}
+];
+let _tutoI=0;
+function showClientTuto(){
+  _tutoI=0; let ov=$('tuto-ov');
+  if(!ov){ ov=document.createElement('div'); ov.id='tuto-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Découvrir CoachSpace'); document.body.appendChild(ov); }
+  ov.classList.add('open'); _renderTuto();
+}
+function _renderTuto(){
+  const st=_TUTO[_tutoI], last=_tutoI===_TUTO.length-1;
+  $('tuto-ov').innerHTML=`<div class="tuto-card">
+    <div class="tuto-ic">${_icSvg(st.i)}</div>
+    <div class="tuto-step">${_tutoI+1} / ${_TUTO.length}</div>
+    <div class="tuto-t">${st.t}</div><div class="tuto-d">${st.d}</div>
+    <div class="tuto-dots">${_TUTO.map((_,i)=>`<span class="${i===_tutoI?'on':''}"></span>`).join('')}</div>
+    <div class="tuto-btns"><button class="btn btn-ghost" onclick="closeClientTuto()">Passer</button><button class="btn btn-red" onclick="${last?'closeClientTuto()':'_tutoI++;_renderTuto()'}">${last?'C\'est parti':'Suivant'}</button></div>
+  </div>`;
+}
+function closeClientTuto(){
+  const ov=$('tuto-ov'); if(ov) ov.classList.remove('open');
+  if(currentClient && !currentClient.tutoSeen){ currentClient.tutoSeen=true; const c=(S.clients||[]).find(x=>x.id===currentClient.id); if(c) c.tutoSeen=true; saveState(); }
+}
+
 function loadClientApp(){
   try{
     const c=currentClient;
@@ -6686,6 +6882,7 @@ function loadClientApp(){
     try{renderClientJournal();}catch(e){console.error('renderClientJournal',e);}
     try{renderClientDocs();}catch(e){console.error('renderClientDocs',e);}
     try{renderClientContact();}catch(e){console.error('renderClientContact',e);}
+    try{ if(!currentClient.tutoSeen) setTimeout(()=>{ if(document.getElementById('client-app')?.classList.contains('active')) showClientTuto(); },500); }catch(e){}
   }catch(err){
     console.error('loadClientApp crash:',err);
     showToast('Erreur chargement: '+err.message);
@@ -7397,6 +7594,7 @@ function saveSeanceLog(progId,seanceIdx,weekIdx=null,displayPid=null){
   S.doneSeances[cid][doneKey]=new Date().toLocaleDateString('fr-FR');
   saveState();renderStats();renderClientJournal();renderClientProg();
   clearLogDraft();
+  if(navigator.onLine===false) setTimeout(()=>showToast('Séance enregistrée sur ton téléphone. Elle sera envoyée à ton coach dès le retour du réseau.',true),400);
   // Show post-seance recap
   showPostSeanceRecap(cid,s.name,entries,progId);
 }
@@ -7434,6 +7632,18 @@ function showPostSeanceRecap(cid,seanceName,entries,progId){
   if(ups>downs&&ups>0) motiv='📈 Belle progression ! Continue sur cette lancée !';
   else if(downs>ups) motiv='💪 Pas de pression, la régularité paie toujours !';
   const feelEmoji=['','😓','😐','🙂','💪','🔥'];
+  // Records personnels : charge max battue (comparée à tout l'historique de l'exercice)
+  const _num=v=>parseFloat(String(v||'').replace(',','.'))||0;
+  const _key=n=>String(n||'').trim().toLowerCase();
+  const records=[];
+  entries.forEach(e=>{
+    if(!e.exo||['Circuit','Tabata'].includes(e.method)) return;
+    const cur=(e.seriesData||[]).reduce((m,sd)=>{const l=_num(sd.load),r=_num(sd.reps);return (r>0&&l>m)?l:m;},0);
+    if(!cur) return;
+    let prev=0,seen=false;
+    allLogs.forEach(lg=>{ if(lg.entries===entries) return; (lg.entries||[]).forEach(x=>{ if(_key(x.exo)!==_key(e.exo)) return; (x.seriesData||[]).forEach(sd=>{const l=_num(sd.load),r=_num(sd.reps); if(r>0&&l>0){seen=true; if(l>prev) prev=l;}}); }); });
+    if(seen&&cur>prev){ const reps=(e.seriesData||[]).filter(sd=>_num(sd.load)===cur).map(sd=>_num(sd.reps)).sort((a,b)=>b-a)[0]||''; records.push({name:e.exo,cur,prev,reps}); }
+  });
   let h=`<div style="text-align:center;padding:10px 0">
     <div style="font-size:40px;margin-bottom:6px">🎉</div>
     <div style="font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;letter-spacing:1px">Séance terminée !</div>
@@ -7445,6 +7655,10 @@ function showPostSeanceRecap(cid,seanceName,entries,progId){
       <div style="background:var(--s2);border-radius:var(--rs);padding:10px 6px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;color:var(--text)">${totalVol>1000?(totalVol/1000).toFixed(1)+'t':totalVol+'kg'}</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase">Volume</div></div>
       <div style="background:var(--s2);border-radius:var(--rs);padding:10px 6px;text-align:center"><div style="font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;color:var(--text)">${maxLoad}kg</div><div style="font-size:9px;color:var(--muted);text-transform:uppercase">Max</div></div>
     </div>`;
+  if(records.length){
+    const _f=v=>String(v).replace('.',',');
+    h+=`<div class="pr-box"><div class="pr-hd">🏆 ${records.length>1?records.length+' nouveaux records':'Nouveau record'} !</div>${records.map(r=>`<div class="pr-row"><span class="pr-n">${_escT(r.name)}</span><span class="pr-v">${_f(r.cur)} kg${r.reps?` × ${r.reps}`:''}<small>avant : ${_f(r.prev)} kg</small></span></div>`).join('')}</div>`;
+  }
   if(progressions.length){
     h+=`<div style="text-align:left;margin-bottom:10px"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Évolution vs dernière fois</div>`;
     progressions.forEach(p=>{
@@ -9096,6 +9310,7 @@ function renderClientProfil(){
   if(meas.length>=2)h+=renderWeightChart(meas);
   if(c.measurements&&c.measurements.length)h+=`<table class="mesure-tbl" style="margin-top:12px"><thead><tr><th>Date</th><th>Poids</th><th>Taille</th><th>Hanches</th><th>Bras</th></tr></thead><tbody>${c.measurements.slice(-5).reverse().map(m=>`<tr><td>${m.date}</td><td>${m.poids||'—'}</td><td>${m.taille||'—'}</td><td>${m.hanches||'—'}</td><td>${m.bras||'—'}</td></tr>`).join('')}</tbody></table>`;
   h+=`<div style="margin-top:16px;font-size:11px;color:var(--muted);text-align:center">Coach : ${S.coachName} · Fitness Park Aix-en-Provence</div>`;
+  h+=`<div style="text-align:center;margin-top:10px"><button class="btn btn-ghost btn-xs" onclick="showClientTuto()">Revoir le tutoriel</button></div>`;
   el.innerHTML=h;
 }
 
