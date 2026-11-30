@@ -2279,8 +2279,14 @@ function _setSyncBadge(state){
   else if(state==='ok'){badge.textContent='☁️ Connecté';badge.className='sync-badge';}
   else {badge.textContent='⚠️ Hors ligne';badge.className='sync-badge error';}
 }
-window.addEventListener('online',()=>{ if(_pendRead()){ if(_pendMerge()){ try{localStorage.setItem('cs_v5',JSON.stringify(S));}catch(e){} } saveState(); } });
-window.addEventListener('offline',()=>_setSyncBadge('off'));
+let _offTimer=null,_syncFailed=false;
+window.addEventListener('online',()=>{
+  clearTimeout(_offTimer);
+  if(_pendRead()||_syncFailed){ if(_pendMerge()){ try{localStorage.setItem('cs_v5',JSON.stringify(S));}catch(e){} } saveState(); }
+  else _setSyncBadge('ok');
+});
+// Une coupure de quelques secondes (passage wifi ↔ 4G) n'affiche rien
+window.addEventListener('offline',()=>{ clearTimeout(_offTimer); _offTimer=setTimeout(()=>{ if(navigator.onLine===false) _setSyncBadge('off'); },4000); });
 
 function saveState(){
   // Always save locally immediately
@@ -2298,12 +2304,16 @@ function saveState(){
     window._fbSetDoc(window._fbDoc, {state: JSON.stringify(S), updatedAt: _sentAt})
         .then(()=>{
           console.log('☁️ Synced to Firebase');
-          _pendClear(_sentAt);
+          _pendClear(_sentAt); _syncFailed=false; window._syncRetry=0;
           if(badge){badge.textContent='☁️ Connecté';badge.className='sync-badge';}
         })
         .catch(e=>{
           console.warn('⚠️ Firebase sync failed:',e);
+          _syncFailed=true;
           if(badge){badge.textContent='⚠️ Hors ligne';badge.className='sync-badge error';}
+          // Nouvel essai automatique (jusqu'à 3 fois) quand le réseau est là
+          window._syncRetry=(window._syncRetry||0)+1;
+          if(window._syncRetry<=3) setTimeout(()=>{ if(navigator.onLine!==false) saveState(); },8000*window._syncRetry);
         });
     }
   }, 1500);
