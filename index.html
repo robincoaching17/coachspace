@@ -4567,6 +4567,8 @@ function openLogInNewTab(clientId,date,seanceName){
     .sr{font-size:16px;font-weight:900;color:#c0152a;}
     .sc{font-size:11px;font-weight:700;color:#e5e5e5;}
     .note{font-size:10px;color:#888;font-style:italic;margin-top:4px;}
+    .rp{font-size:9px;font-weight:800;color:#f59e0b;margin-top:2px;}
+    .orig{font-size:10px;color:#38bdf8;margin-top:2px;}
     .ft{margin-top:20px;text-align:center;font-size:9px;color:#555;}
   </style></head><body>
   <div class="hdr">
@@ -4582,11 +4584,11 @@ function openLogInNewTab(clientId,date,seanceName){
   (log.entries||[]).forEach(e=>{
     const mb=e.method&&e.method!=='Classique'?`<span class="mb">${e.method}</span> `:'';
     const vr=e.variant?`<span class="var">(${e.variant})</span>`:'';
-    html+=`<div class="exo"><div class="en">${e.exo} ${vr} ${mb}${e.feel?feelMap2[e.feel]:''}</div>`;
+    html+=`<div class="exo"><div class="en">${e.exo} ${vr} ${mb}${e.feel?feelMap2[e.feel]:''}</div>${e.originalExo?`<div class="orig">🔄 Remplace : ${e.originalExo}</div>`:''}`;
     if(e.seriesData&&e.seriesData.length){
       html+=`<div class="series">`;
       e.seriesData.forEach((sd,si)=>{
-        html+=`<div class="serie"><div class="sn">${sd.repsR?'G':'S'+(si+1)}</div><div class="sr"${sd.repsR?' style="color:#38bdf8"':''}>${sd.reps||'?'}</div><div class="sc">${sd.load||'?'}</div></div>`;
+        html+=`<div class="serie"><div class="sn">${sd.repsR?'G':'S'+(si+1)}</div><div class="sr"${sd.repsR?' style="color:#38bdf8"':''}>${sd.reps||'?'}</div><div class="sc">${sd.load||'?'}</div>${sd.rpe?`<div class="rp">RPE ${sd.rpe}</div>`:''}</div>`;
         // Drop set drops
         if(sd.drops&&sd.drops.length){
           sd.drops.forEach((dr,di)=>{
@@ -4880,7 +4882,9 @@ function renderSeanceContent(s,isActive,pid,idx,withLog,preview=false,progIdOver
     // Check for exercise replacement by coaché
     const cid3=currentClient?.id;
     const replKey=`${pid}-${e.id}`;
-    const repl=S.exoReplacements?.[cid3]?.[replKey];
+    let repl=S.exoReplacements?.[cid3]?.[replKey];
+    if(!repl&&window._shownRepl&&window._shownRepl[`${cid3}|${replKey}`]) repl=window._shownRepl[`${cid3}|${replKey}`];
+    if(repl){ window._shownRepl=window._shownRepl||{}; window._shownRepl[`${cid3}|${replKey}`]=repl; }
     if(repl){
       const replMethod=repl.method||e.method;
       const isMethodChanged=repl.method&&repl.method!==e.method;
@@ -7200,7 +7204,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function _doSaveLogDraft(){
   try{
     const draft={};
-    document.querySelectorAll('[id^="slog-r-"],[id^="slog-l-"],[id^="slog-r2-"],[id^="slog-l2-"]').forEach(inp=>{
+    document.querySelectorAll('[id^="slog-r-"],[id^="slog-l-"],[id^="slog-r2-"],[id^="slog-l2-"],[id^="slog-rpe-"]').forEach(inp=>{
       if(inp.value) draft[inp.id]=inp.value;
     });
     // Collect checked series
@@ -7487,10 +7491,24 @@ function saveSeanceLog(progId,seanceIdx,weekIdx=null,displayPid=null){
   const cid=currentClient.id;
   if(!S.logs[cid])S.logs[cid]={};
   const entries=[];
-  s.exos.forEach(e=>{
+  s.exos.forEach(e0=>{
+    let e=e0;
+    const _dp=displayPid||progId;
+    {
+      const _rk=`${weekIdx!==null?`${progId}-w${weekIdx}`:progId}-${e0.id}`;
+      let _rp=S.exoReplacements?.[cid]?.[_rk];
+      // Secours : remplacement affiché à l'écran mais absent des données (écrasé par un autre appareil)
+      const _shown=window._shownRepl&&(window._shownRepl[`${cid}|${_rk}`]||window._shownRepl[`${cid}|${_dp}-${e0.id}`]);
+      if(!_rp&&_shown){ _rp=_shown; S.exoReplacements=S.exoReplacements||{}; S.exoReplacements[cid]=S.exoReplacements[cid]||{}; S.exoReplacements[cid][_rk]=_rp; }
+      if(_rp){
+        const _m=_rp.method||e0.method, _chg=_rp.method&&_rp.method!==e0.method;
+        e={...e0,name:_rp.newName,variant:_rp.variant||e0.variant,method:_m};
+        if(_rp.methodData) e.methodData=_rp.methodData;
+        else if(_chg&&!['Drop Set','Rest-Pause','Circuit','Superset','Bi-Set','Tri-Set','EMOM','AMRAP','Tabata','Cluster Set','Tempo'].includes(_m)) e.methodData=null;
+      }
+    }
     const seriesData=[];
     let hasData=false;
-    const _dp=displayPid||progId;
     // Special handling for Drop Set: collect drops per serie
     if(e.method==='Drop Set' && e.methodData && e.methodData.sets){
       e.methodData.sets.forEach((st,si)=>{
@@ -7545,7 +7563,7 @@ function saveSeanceLog(progId,seanceIdx,weekIdx=null,displayPid=null){
       // Check for exercise replacement
       const cid2=currentClient?.id;
       const _replPid=weekIdx!==null?`${progId}-w${weekIdx}`:progId;
-      const repl=S.exoReplacements?.[cid2]?.[`${_replPid}-${e.id}`];
+      const repl=S.exoReplacements?.[cid2]?.[`${_replPid}-${e.id}`]||(window._shownRepl&&(window._shownRepl[`${cid2}|${_replPid}-${e.id}`]||window._shownRepl[`${cid2}|${_dp}-${e.id}`]))||null;
       const exoName=repl?repl.newName:e.name;
       const exoVariant=repl?repl.variant:(e.variant||'');
       const originalExo=repl?repl.oldName:null;
@@ -8045,6 +8063,7 @@ function openJournalDetail(logIdx,filter){
           <div style="font-size:8px;color:var(--muted)">S${si+1}</div>
           <div style="font-family:'Oswald',sans-serif;font-size:13px;color:var(--red);font-weight:700">${sd.reps||'?'}</div>
           <div style="font-size:10px;font-weight:700">${sd.load||'?'}</div>
+          ${sd.rpe?`<div style="font-size:9px;font-weight:800;color:var(--warn)">RPE ${sd.rpe}</div>`:''}
         </div>`;
       });
       h+=`</div>`;
