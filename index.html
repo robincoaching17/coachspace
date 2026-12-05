@@ -7729,22 +7729,30 @@ function openRenameExoInSuivi(clientId, exoKey){
   });});
   const currentAlias=S.exoAliases?.[clientId]?.[exoKey]||'';
   const escapedKey=exoKey.replace(/</g,'&lt;');
+  // Sépare « nom (variante) » en deux champs
+  const _split=k=>{const m=String(k||'').match(/^(.*?)\s*\(([^()]*)\)\s*$/);return m?[m[1],m[2]]:[String(k||''),''];};
+  const [_curName,_curVar]=_split(currentAlias);
+  const _attr=v=>String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
   let optionsHtml='<option value="">— Garder le nom actuel —</option>';
   [...allExos].sort().forEach(name=>{
     if(name===exoKey) return;
     const sel=currentAlias===name?' selected':'';
-    optionsHtml+=`<option value="${name}"${sel}>${name}</option>`;
+    optionsHtml+=`<option value="${_attr(name)}"${sel}>${_attr(name)}</option>`;
   });
   const h=`<div style="padding:16px">
     <div style="font-size:14px;font-weight:800;margin-bottom:10px">✏️ Renommer / Fusionner</div>
     <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Exercice : <strong>${escapedKey}</strong></div>
     <div style="margin-bottom:12px">
-      <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px">Nouveau nom (libre) :</label>
-      <input type="text" id="rename-exo-new" value="${currentAlias}" placeholder="Ex: Développé couché" style="width:100%;padding:8px;background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;box-sizing:border-box">
+      <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px">Nouveau nom de l'exercice :</label>
+      <input type="text" id="rename-exo-new" value="${_attr(_curName)}" placeholder="Ex: Triceps poulie haute" style="width:100%;padding:8px;background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;box-sizing:border-box">
+    </div>
+    <div style="margin-bottom:12px">
+      <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px">Variante <span style="font-weight:600;color:var(--muted)">(facultatif)</span> :</label>
+      <input type="text" id="rename-exo-var" value="${_attr(_curVar)}" placeholder="Ex: Unilatéral, Corde, Haltères…" style="width:100%;padding:8px;background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px;box-sizing:border-box">
     </div>
     <div style="margin-bottom:12px">
       <label style="font-size:11px;font-weight:700;display:block;margin-bottom:4px">Ou fusionner avec un exercice existant :</label>
-      <select id="rename-exo-merge" onchange="document.getElementById('rename-exo-new').value=this.value" style="width:100%;padding:8px;background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px">${optionsHtml}</select>
+      <select id="rename-exo-merge" onchange="_fillRenameFromMerge(this.value)" style="width:100%;padding:8px;background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-size:13px">${optionsHtml}</select>
     </div>
     <div style="font-size:9px;color:var(--muted);margin-bottom:12px">Les données seront regroupées sous le nouveau nom dans les graphiques de suivi.</div>
     <div style="display:flex;gap:8px;justify-content:flex-end">
@@ -7755,12 +7763,19 @@ function openRenameExoInSuivi(clientId, exoKey){
   </div>`;
   showModal('',h);
 }
+function _fillRenameFromMerge(v){
+  const m=String(v||'').match(/^(.*?)\s*\(([^()]*)\)\s*$/);
+  $('rename-exo-new').value=m?m[1]:(v||'');
+  $('rename-exo-var').value=m?m[2]:'';
+}
 function saveExoAlias(clientId,exoKey){
-  const newName=$('rename-exo-new')?.value?.trim()||'';
+  const _n=$('rename-exo-new')?.value?.trim()||'';
+  const _v=$('rename-exo-var')?.value?.trim()||'';
+  const newName=_n?(_n+(_v?` (${_v})`:'')):'';
   if(!S.exoAliases)S.exoAliases={};
   if(!S.exoAliases[clientId])S.exoAliases[clientId]={};
   if(newName&&normalizeExoName(newName)!==exoKey){
-    S.exoAliases[clientId][exoKey]=normalizeExoName(newName);
+    S.exoAliases[clientId][exoKey]=normalizeExoName(_n)+(_v?` (${normalizeExoName(_v)})`:'');
     saveState();closeGenericModal();renderSuiviDashboard(clientId);
     showToast('✅ Exercice renommé !');
   } else {
