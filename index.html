@@ -1476,7 +1476,7 @@ a.contact-link:hover{text-decoration:underline;}
         <div class="ph"><div><div class="pt">Créer un <span>programme</span></div><div class="ps">Clique sur "Détailler" pour varier reps/charge par série</div></div></div>
         <div class="builder-grid">
           <div class="panel">
-            <div class="panel-hd"><div class="panel-title" id="builder-title">Nouveau programme</div><button class="btn btn-ghost btn-xs" onclick="openProgramWizard()" style="margin-left:auto">🧙 Assistant</button><button class="btn btn-ghost btn-xs" onclick="showTemplateList()">📂 Template</button></div>
+            <div class="panel-hd"><div class="panel-title" id="builder-title">Nouveau programme</div><button class="btn btn-ghost btn-xs" onclick="openExoNamesManager()" style="margin-left:auto" title="Choisir les noms d'exercices proposés">📋 Noms proposés</button><button class="btn btn-ghost btn-xs" onclick="openProgramWizard()">🧙 Assistant</button><button class="btn btn-ghost btn-xs" onclick="showTemplateList()">📂 Template</button></div>
             <div class="panel-body">
               <input type="hidden" id="editing-prog-id">
               <div class="field"><label class="flabel">Coaché</label><div style="display:flex;gap:6px;align-items:center"><select id="b-client" onchange="updatePreview()" style="flex:1"><option value="">— Choisir —</option></select><button class="btn btn-ghost btn-xs" onclick="const cid=parseInt($('b-client')?.value);if(cid)openExoDictionary(cid);else showToast('Sélectionne un coaché');" style="flex-shrink:0">📖 Perfs</button></div></div>
@@ -1993,6 +1993,13 @@ a.contact-link:hover{text-decoration:underline;}
 const COLORS=['#c0152a','#2563eb','#16a34a','#d97706','#7c3aed','#0891b2','#be185d'];
 // Normalize exercise name for grouping: lowercase + strip accents
 function normalizeExoName(str){return (str||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();}
+// Clé d'un exercice pour le suivi : suit les fusions (y compris en chaîne A→B→C)
+function _exoKeyOf(clientId,name,variant){
+  let k=normalizeExoName(name)+(variant?` (${normalizeExoName(variant)})`:'');
+  const al=(S.exoAliases||{})[clientId]||{}; const seen=new Set([k]);
+  for(let i=0;i<8&&al[k];i++){ const nx=al[k]; if(seen.has(nx)) break; seen.add(nx); k=nx; }
+  return k;
+}
 const METHODS=['Classique','Superset','Bi-Set','Tri-Set','Drop Set','Rest-Pause','Pyramidal','Circuit','EMOM','AMRAP','Tempo','Tabata','Cluster Set'];
 const MT=(m)=>{
   if(!m||m==='Classique') return `<span class="method-tag mt-c">Classique</span>`;
@@ -3548,9 +3555,24 @@ function switchAccSeanceTab(btn){
   weekContent.querySelectorAll('.seance-tab-content').forEach(c=>c.classList.toggle('active',parseInt(c.dataset.si)===si));
 }
 
+// Noms utilisés dans les programmes : {clé normalisée: {label, n}} (orthographe la plus fréquente)
+function _collectProgNames(field){
+  const m={};
+  (S.programmes||[]).forEach(p=>{
+    const weeks=p.weeks||(p.seances?[{seances:p.seances}]:[]);
+    weeks.forEach(w=>(w.seances||[]).forEach(s=>(s.exos||[]).forEach(e=>{
+      const v=(e[field]||'').trim(); if(!v) return;
+      const k=normalizeExoName(v); m[k]=m[k]||{label:v,n:0,spell:{}};
+      m[k].n++; m[k].spell[v]=(m[k].spell[v]||0)+1;
+    })));
+  });
+  Object.values(m).forEach(o=>{o.label=Object.entries(o.spell).sort((a,b)=>b[1]-a[1])[0][0];});
+  return m;
+}
+function _hiddenSet(kind){ return new Set(((S.exoHidden||{})[kind]||[])); }
 function getVariantSuggestions(){
-  const variants=new Set();
-  (S.programmes||[]).forEach(p=>{const ws=p.weeks||[];ws.forEach(w=>{(w.seances||[]).forEach(s=>{(s.exos||[]).forEach(e=>{if(e.variant)variants.add(e.variant);});});});});
+  const hid=_hiddenSet('variants');
+  const variants=new Set(Object.entries(_collectProgNames('variant')).filter(([k])=>!hid.has(k)).map(([,o])=>o.label).sort((a,b)=>a.localeCompare(b,'fr')));
   // Add datalist to DOM
   let dl=document.getElementById('dl-variants');
   if(!dl){dl=document.createElement('datalist');dl.id='dl-variants';document.body.appendChild(dl);}
@@ -3558,12 +3580,47 @@ function getVariantSuggestions(){
   return [...variants];
 }
 function getExoSuggestions(){
-  const names=new Set();
-  (S.programmes||[]).forEach(p=>{
-    const weeks=p.weeks||(p.seances?[{seances:p.seances}]:[]);
-    weeks.forEach(w=>(w.seances||[]).forEach(s=>(s.exos||[]).forEach(e=>{if(e.name)names.add(e.name);})));
-  });
-  return [...names].sort((a,b)=>a.localeCompare(b,'fr'));
+  const hid=_hiddenSet('names');
+  return Object.entries(_collectProgNames('name')).filter(([k])=>!hid.has(k)).map(([,o])=>o.label).sort((a,b)=>a.localeCompare(b,'fr'));
+}
+// ── Gestion des noms proposés dans le créateur de programme ──
+let _exoListTab='names';
+function openExoNamesManager(){ _exoListTab='names'; showModal('',`<div id="exo-mgr" style="padding:16px"></div>`); _renderExoNamesManager(); }
+function _renderExoNamesManager(q){
+  const box=$('exo-mgr'); if(!box) return;
+  const field=_exoListTab==='names'?'name':'variant';
+  const all=_collectProgNames(field), hid=_hiddenSet(_exoListTab);
+  q=(q!==undefined?q:($('exo-mgr-q')?.value||'')); const nq=normalizeExoName(q);
+  const rows=Object.entries(all).filter(([k])=>!nq||k.includes(nq)).sort((a,b)=>a[1].label.localeCompare(b[1].label,'fr'));
+  const esc=_escT;
+  const nHid=Object.keys(all).filter(k=>hid.has(k)).length;
+  box.innerHTML=`<div style="font-size:15px;font-weight:800;margin-bottom:4px">Noms proposés quand tu crées un programme</div>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:12px">Décoche les noms que tu n'utilises plus : ils ne seront plus proposés. Tes programmes et l'historique ne changent pas.</div>
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <button class="btn ${_exoListTab==='names'?'btn-red':'btn-ghost'} btn-sm" onclick="_exoListTab='names';_renderExoNamesManager('')">Exercices</button>
+      <button class="btn ${_exoListTab==='variants'?'btn-red':'btn-ghost'} btn-sm" onclick="_exoListTab='variants';_renderExoNamesManager('')">Variantes</button>
+    </div>
+    <input type="search" id="exo-mgr-q" value="${esc(q)}" placeholder="Rechercher…" oninput="_renderExoNamesManager(this.value)" style="width:100%;margin-bottom:8px">
+    <div style="font-size:11px;color:var(--muted);margin-bottom:6px">${rows.length} nom${rows.length>1?'s':''}${nHid?` · ${nHid} masqué${nHid>1?'s':''}`:''}</div>
+    <div style="max-height:52vh;overflow:auto;border:1px solid var(--border);border-radius:var(--rs)">
+      ${rows.length?rows.map(([k,o])=>`<label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;${hid.has(k)?'opacity:.5':''}">
+        <input type="checkbox" ${hid.has(k)?'':'checked'} onchange="_toggleExoName('${_exoListTab}',${JSON.stringify(k).replace(/"/g,'&quot;')},this.checked)" style="width:18px;height:18px;accent-color:var(--red)">
+        <span style="flex:1;font-size:13px;font-weight:700">${esc(o.label)}</span>
+        <span style="font-size:11px;color:var(--muted)">${o.n} fois</span></label>`).join(''):`<div style="padding:14px;color:var(--muted);font-size:13px">Aucun nom trouvé</div>`}
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn btn-red" onclick="closeGenericModal()">Terminé</button></div>`;
+  const qi=$('exo-mgr-q'); if(qi&&q){ qi.focus(); qi.setSelectionRange(qi.value.length,qi.value.length); }
+}
+function _toggleExoName(kind,key,show){
+  S.exoHidden=S.exoHidden||{}; const arr=new Set(S.exoHidden[kind]||[]);
+  if(show) arr.delete(key); else arr.add(key);
+  S.exoHidden[kind]=[...arr]; saveState();
+  _refreshExoDatalists(); _renderExoNamesManager();
+}
+function _refreshExoDatalists(){
+  const opts=getExoSuggestions().map(n=>`<option value="${_escT(n)}">`).join('');
+  document.querySelectorAll('datalist[id^="dl-exo"]').forEach(dl=>{dl.innerHTML=opts;});
+  try{getVariantSuggestions();}catch(e){}
 }
 
 function addExo(sid){
@@ -6144,8 +6201,7 @@ function renderAdvancedAnalytics(clientId){
       // Normalized metrics
       const volNorm=Math.round(vol*contextCoeff);
       const est1RMNorm=Math.round(est1RM*contextCoeff*10)/10;
-      const _rawKey=normalizeExoName(e.exo)+(e.variant?` (${normalizeExoName(e.variant)})`:"");
-      const _exoKey=S.exoAliases?.[clientId]?.[_rawKey]||_rawKey;if(!exoData[_exoKey]) exoData[_exoKey]=[];
+      const _exoKey=_exoKeyOf(clientId,e.exo,e.variant);if(!exoData[_exoKey]) exoData[_exoKey]=[];
       // Average RPE from series data
       const rpeVals=(e.seriesData||[]).map(s=>parseFloat(s.rpe)).filter(v=>v>0&&v<=10);
       const avgRpe=rpeVals.length?Math.round(rpeVals.reduce((a,b)=>a+b,0)/rpeVals.length*10)/10:0;
@@ -6394,8 +6450,7 @@ function renderExoProgressChart(clientId){
         totalVol+=reps*load;
       });
       if(!hasData) return;
-      const _rawKey=normalizeExoName(e.exo)+(e.variant?` (${normalizeExoName(e.variant)})`:"");
-      const _exoKey=S.exoAliases?.[clientId]?.[_rawKey]||_rawKey;if(!exoData[_exoKey]) exoData[_exoKey]=[];
+      const _exoKey=_exoKeyOf(clientId,e.exo,e.variant);if(!exoData[_exoKey]) exoData[_exoKey]=[];
       exoData[_exoKey].push({date:log.date,volume:totalVol,maxLoad,totalReps,nSeries:e.seriesData.length});
     });
   });
@@ -7804,8 +7859,9 @@ function openExoDictionary(clientId){
   logs.forEach(log=>{
     (log.entries||[]).forEach(e=>{
       if(!e.exo)return;
-      const key=normalizeExoName(e.exo)+(e.variant?' ('+normalizeExoName(e.variant)+')':'');
-      if(!exoMap[key]) exoMap[key]={name:e.exo,variant:e.variant||'',sessions:[]};
+      const _raw=normalizeExoName(e.exo)+(e.variant?' ('+normalizeExoName(e.variant)+')':'');
+      const key=_exoKeyOf(clientId,e.exo,e.variant);
+      if(!exoMap[key]){ if(key!==_raw){ const m=key.match(/^(.*?)\s*\(([^()]*)\)\s*$/); exoMap[key]={name:m?m[1]:key,variant:m?m[2]:'',sessions:[]}; } else exoMap[key]={name:e.exo,variant:e.variant||'',sessions:[]}; }
       const seriesData=e.seriesData||[];
       let vol=0,maxLoad=0,totalReps=0;
       seriesData.forEach(sd=>{
