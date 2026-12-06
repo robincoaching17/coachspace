@@ -1058,6 +1058,16 @@ a.contact-link:hover{text-decoration:underline;}
 .tuto-dots span.on{background:var(--red);width:20px;border-radius:4px}
 .tuto-btns{display:flex;gap:10px}
 .tuto-btns .btn{flex:1;justify-content:center;min-height:46px;font-size:14px}
+
+/* Suggestions de noms d'exercices */
+#exo-ac{position:fixed;z-index:4000;display:none;overflow:auto;background:var(--s1);border:1px solid var(--border);border-radius:var(--rs);box-shadow:0 12px 30px rgba(0,0,0,.45);padding:4px}
+#exo-ac .ac-it{display:flex;align-items:center;gap:6px;border-radius:8px;cursor:pointer}
+#exo-ac .ac-it:hover,#exo-ac .ac-it.hi{background:var(--s3)}
+#exo-ac .ac-n{flex:1;padding:9px 10px;font-size:13px;font-weight:600;color:var(--text)}
+#exo-ac .ac-x{flex:none;width:34px;height:34px;border:0;background:none;color:var(--muted);font-size:14px;border-radius:8px;cursor:pointer}
+#exo-ac .ac-x:hover{background:rgba(239,68,68,.15);color:#ef4444}
+#exo-ac .ac-ft{padding:8px 10px;font-size:11px;font-weight:700;color:var(--muted);border-top:1px solid var(--border);margin-top:4px;cursor:pointer}
+#exo-ac .ac-ft:hover{color:var(--text)}
 </style>
   <!-- Firebase SDK -->
   <script type="module">
@@ -3583,6 +3593,62 @@ function getExoSuggestions(){
   const hid=_hiddenSet('names');
   return Object.entries(_collectProgNames('name')).filter(([k])=>!hid.has(k)).map(([,o])=>o.label).sort((a,b)=>a.localeCompare(b,'fr'));
 }
+
+// ── Liste de suggestions maison (noms d'exercices / variantes) avec ✕ pour retirer un nom ──
+const _AC={el:null,inp:null,kind:null,items:[],hi:-1};
+function _acKindOf(inp){
+  if(!inp||inp.tagName!=='INPUT') return null;
+  if(inp.dataset.ac) return inp.dataset.ac;
+  const l=inp.getAttribute('list')||'';
+  const k=l.startsWith('dl-exo')?'names':(l==='dl-variants'?'variants':null);
+  if(k){ inp.dataset.ac=k; inp.removeAttribute('list'); inp.setAttribute('autocomplete','off'); }
+  return k;
+}
+function _acAll(kind){ return kind==='variants'?(getVariantSuggestions()||[]):getExoSuggestions(); }
+function _acRender(){
+  const {inp,kind}=_AC; if(!inp) return;
+  let box=_AC.el; if(!box){ box=_AC.el=document.createElement('div'); box.id='exo-ac'; box.setAttribute('role','listbox'); document.body.appendChild(box); }
+  const q=normalizeExoName(inp.value);
+  let list=_acAll(kind);
+  if(q){ list=list.filter(n=>normalizeExoName(n).includes(q)&&normalizeExoName(n)!==q).sort((a,b)=>(normalizeExoName(b).startsWith(q)?1:0)-(normalizeExoName(a).startsWith(q)?1:0)); }
+  _AC.items=list.slice(0,60);
+  if(!_AC.items.length){ box.style.display='none'; return; }
+  if(_AC.hi>=_AC.items.length) _AC.hi=-1;
+  box.innerHTML=_AC.items.map((n,i)=>`<div class="ac-it${i===_AC.hi?' hi':''}" role="option" data-i="${i}"><span class="ac-n">${_escT(n)}</span><button type="button" class="ac-x" data-x="${i}" aria-label="Ne plus proposer ${_escT(n)}" title="Ne plus proposer">✕</button></div>`).join('')
+    +`<div class="ac-ft" data-mgr="1">Gérer la liste…</div>`;
+  const r=inp.getBoundingClientRect(), below=window.innerHeight-r.bottom;
+  box.style.display='block'; box.style.left=Math.max(4,r.left)+'px'; box.style.width=Math.max(220,r.width)+'px';
+  if(below<200&&r.top>below){ box.style.top='auto'; box.style.bottom=(window.innerHeight-r.top+4)+'px'; box.style.maxHeight=Math.min(280,r.top-10)+'px'; }
+  else { box.style.bottom='auto'; box.style.top=(r.bottom+4)+'px'; box.style.maxHeight=Math.min(280,below-10)+'px'; }
+}
+function _acClose(){ if(_AC.el) _AC.el.style.display='none'; _AC.inp=null; _AC.hi=-1; }
+function _acPick(i){
+  const n=_AC.items[i], inp=_AC.inp; if(n==null||!inp) return;
+  inp.value=n; inp.dispatchEvent(new Event('input',{bubbles:true})); inp.dispatchEvent(new Event('change',{bubbles:true}));
+  _acClose();
+}
+document.addEventListener('focusin',e=>{ const k=_acKindOf(e.target); if(!k) return; _AC.inp=e.target; _AC.kind=k; _AC.hi=-1; _acRender(); });
+document.addEventListener('input',e=>{ if(e.target===_AC.inp){ _AC.hi=-1; _acRender(); } else { const k=_acKindOf(e.target); if(k){ _AC.inp=e.target; _AC.kind=k; _acRender(); } } });
+document.addEventListener('focusout',e=>{ if(e.target===_AC.inp) setTimeout(()=>{ if(document.activeElement!==_AC.inp) _acClose(); },150); });
+document.addEventListener('keydown',e=>{
+  if(!_AC.inp||e.target!==_AC.inp||!_AC.el||_AC.el.style.display==='none') return;
+  if(e.key==='ArrowDown'){ e.preventDefault(); _AC.hi=Math.min(_AC.items.length-1,_AC.hi+1); _acRender(); }
+  else if(e.key==='ArrowUp'){ e.preventDefault(); _AC.hi=Math.max(-1,_AC.hi-1); _acRender(); }
+  else if(e.key==='Enter'&&_AC.hi>=0){ e.preventDefault(); _acPick(_AC.hi); }
+  else if(e.key==='Escape'){ _acClose(); }
+});
+// pointerdown : on garde le focus dans le champ
+document.addEventListener('pointerdown',e=>{
+  const box=_AC.el; if(!box||!box.contains(e.target)) return;
+  e.preventDefault();
+  const x=e.target.closest('[data-x]'), it=e.target.closest('[data-i]'), mg=e.target.closest('[data-mgr]');
+  if(x){ const n=_AC.items[+x.dataset.x]; if(n!=null){ _toggleExoName(_AC.kind,normalizeExoName(n),false); showToast(`« ${n} » ne sera plus proposé`); _acRender(); } }
+  else if(it){ _acPick(+it.dataset.i); }
+  else if(mg){ const k=_AC.kind; _acClose(); openExoNamesManager(); if(k==='variants'){ _exoListTab='variants'; _renderExoNamesManager(''); } }
+},true);
+window.addEventListener('resize',()=>{ if(_AC.inp) _acRender(); });
+document.addEventListener('scroll',e=>{ if(_AC.inp&&!(_AC.el&&_AC.el.contains(e.target))) _acRender(); },true);
+
 // ── Gestion des noms proposés dans le créateur de programme ──
 let _exoListTab='names';
 function openExoNamesManager(){ _exoListTab='names'; showModal('',`<div id="exo-mgr" style="padding:16px"></div>`); _renderExoNamesManager(); }
