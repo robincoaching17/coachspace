@@ -6282,8 +6282,10 @@ function renderAdvancedAnalytics(clientId){
       });
     });
   });
-  const exoNames=Object.keys(exoData).filter(k=>exoData[k].length>=1);
-  if(!exoNames.length) return '';
+  const _hidSv=_suiviHiddenSet(clientId);
+  const _hidHere=Object.keys(exoData).filter(k=>_hidSv.has(k));
+  const exoNames=Object.keys(exoData).filter(k=>exoData[k].length>=1&&!_hidSv.has(k));
+  if(!exoNames.length&&!_hidHere.length) return '';
 
   // ── SESSION PERFORMANCE SCORES ──
   let sessionScoresH='';
@@ -6423,7 +6425,8 @@ function renderAdvancedAnalytics(clientId){
     exoH+=`<div class="sd-exo-card">
       <div class="sd-exo-hd">
         <span class="sd-exo-name" style="border-left:3px solid ${col};padding-left:8px">${displayName!==name?'<span style="text-decoration:line-through;opacity:.4;font-size:10px">'+name+'</span> → ':''}${displayName}</span>
-        <button class="btn btn-ghost" style="font-size:9px;padding:2px 6px" onclick="openRenameExoInSuivi(${clientId},'${name.replace(/'/g,"\\'")}')">✏️</button>
+        <button class="btn btn-ghost" style="font-size:9px;padding:2px 6px" onclick="openRenameExoInSuivi(${clientId},'${name.replace(/'/g,"\\'")}')" title="Renommer / fusionner">✏️</button>
+        <button class="btn btn-ghost" style="font-size:9px;padding:2px 6px" onclick="hideExoInSuivi(${clientId},'${name.replace(/'/g,"\\'")}')" title="Masquer cet exercice du suivi">👁 Masquer</button>
         <span class="sd-exo-verdict" style="color:${vColor}">${verdict}</span>
       </div>
       ${chartHtml}
@@ -6495,7 +6498,38 @@ function renderAdvancedAnalytics(clientId){
     if(sessionH) h+=sessionH;
     if(exoH) h+=`<div class="sd-exo-grid">${exoH}</div>`;
   }
+  if(_hidHere.length){
+    if(!h) h+=`<div class="sd-section-title">📈 ANALYSE DE PROGRESSION</div>`;
+    h+=`<details class="sd-hidden-exos" style="margin-top:10px"><summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);padding:6px 0">Afficher les exercices masqués (${_hidHere.length})</summary>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">${_hidHere.sort().map(k=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--s2);border:1px solid var(--border);border-radius:var(--rs)"><span style="flex:1;font-size:12px;font-weight:700">${_escT(k)}</span><span style="font-size:11px;color:var(--muted)">${exoData[k].length} séance${exoData[k].length>1?'s':''}</span><button class="btn btn-ghost btn-xs" onclick="unhideExoInSuivi(${clientId},${JSON.stringify(k).replace(/"/g,'&quot;')})">Réafficher</button></div>`).join('')}</div></details>`;
+  }
   return h;
+}
+// ── Masquer un exercice du suivi (sans toucher aux séances enregistrées) ──
+function _suiviHiddenSet(clientId){ return new Set(((S.exoHiddenSuivi||{})[clientId])||[]); }
+function hideExoInSuivi(clientId,key){
+  S.exoHiddenSuivi=S.exoHiddenSuivi||{}; const a=new Set(S.exoHiddenSuivi[clientId]||[]); a.add(key); S.exoHiddenSuivi[clientId]=[...a];
+  // Retire aussi le nom des suggestions du créateur de programme (seulement pour un nom sans variante,
+  // pour ne pas retirer un bon nom d'exercice utilisé avec d'autres variantes)
+  let removed=false;
+  if(!/\([^()]*\)\s*$/.test(key)){
+    S.exoHidden=S.exoHidden||{}; const n=new Set(S.exoHidden.names||[]);
+    if(!n.has(key)){ n.add(key); S.exoHidden.names=[...n]; S.exoHiddenByMask=S.exoHiddenByMask||[]; if(!S.exoHiddenByMask.includes(key)) S.exoHiddenByMask.push(key); removed=true; }
+  }
+  saveState(); try{_refreshExoDatalists();}catch(e){}
+  try{renderSuiviDashboard(clientId);}catch(e){}
+  showToast(removed?'Exercice masqué du suivi et retiré des noms proposés':'Exercice masqué du suivi');
+}
+function unhideExoInSuivi(clientId,key){
+  S.exoHiddenSuivi=S.exoHiddenSuivi||{}; S.exoHiddenSuivi[clientId]=(S.exoHiddenSuivi[clientId]||[]).filter(k=>k!==key);
+  // Si le nom avait été retiré des suggestions par ce masquage, on le remet (sauf s'il est encore masqué chez un autre coaché)
+  if((S.exoHiddenByMask||[]).includes(key)){
+    const stillHidden=Object.values(S.exoHiddenSuivi).some(arr=>(arr||[]).includes(key));
+    if(!stillHidden){ S.exoHidden.names=(S.exoHidden.names||[]).filter(k=>k!==key); S.exoHiddenByMask=S.exoHiddenByMask.filter(k=>k!==key); }
+  }
+  saveState(); try{_refreshExoDatalists();}catch(e){}
+  try{renderSuiviDashboard(clientId);}catch(e){}
+  showToast('Exercice réaffiché dans le suivi');
 }
 
 function renderExoProgressChart(clientId){
@@ -6520,7 +6554,8 @@ function renderExoProgressChart(clientId){
       exoData[_exoKey].push({date:log.date,volume:totalVol,maxLoad,totalReps,nSeries:e.seriesData.length});
     });
   });
-  const exoNames=Object.keys(exoData).filter(k=>exoData[k].length>=1);
+  const _hidSv2=_suiviHiddenSet(clientId);
+  const exoNames=Object.keys(exoData).filter(k=>exoData[k].length>=1&&!_hidSv2.has(k));
   if(!exoNames.length) return '';
   const colors=['#c0152a','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6','#f97316'];
   let h=`<div style="font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);margin:14px 0 8px">📈 PROGRESSION INTELLIGENTE</div>`;
@@ -7943,7 +7978,8 @@ function openExoDictionary(clientId){
     });
   });
 
-  const exoNames=Object.keys(exoMap).sort();
+  const _hidSv3=_suiviHiddenSet(clientId);
+  const exoNames=Object.keys(exoMap).filter(k=>!_hidSv3.has(k)).sort();
   const feelEmoji=['','😓','😐','🙂','💪','🔥'];
 
   let h=`<div style="max-width:550px;max-height:80vh;overflow-y:auto">
