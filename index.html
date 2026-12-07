@@ -6284,7 +6284,7 @@ function renderAdvancedAnalytics(clientId){
   });
   const _hidSv=_suiviHiddenSet(clientId);
   const _hidHere=Object.keys(exoData).filter(k=>_hidSv.has(k));
-  const exoNames=Object.keys(exoData).filter(k=>exoData[k].length>=1&&!_hidSv.has(k));
+  const exoNames=Object.keys(exoData).filter(k=>exoData[k].length>=1&&!_hidSv.has(k)).sort((x,y)=>x.localeCompare(y,'fr',{sensitivity:'base'}));
   if(!exoNames.length&&!_hidHere.length) return '';
 
   // ── SESSION PERFORMANCE SCORES ──
@@ -6555,7 +6555,7 @@ function renderExoProgressChart(clientId){
     });
   });
   const _hidSv2=_suiviHiddenSet(clientId);
-  const exoNames=Object.keys(exoData).filter(k=>exoData[k].length>=1&&!_hidSv2.has(k));
+  const exoNames=Object.keys(exoData).filter(k=>exoData[k].length>=1&&!_hidSv2.has(k)).sort((x,y)=>x.localeCompare(y,'fr',{sensitivity:'base'}));
   if(!exoNames.length) return '';
   const colors=['#c0152a','#3b82f6','#22c55e','#f59e0b','#a855f7','#ec4899','#14b8a6','#f97316'];
   let h=`<div style="font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:2px;color:var(--muted);margin:14px 0 8px">📈 PROGRESSION INTELLIGENTE</div>`;
