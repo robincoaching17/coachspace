@@ -1068,6 +1068,16 @@ a.contact-link:hover{text-decoration:underline;}
 #exo-ac .ac-x:hover{background:rgba(239,68,68,.15);color:#ef4444}
 #exo-ac .ac-ft{padding:8px 10px;font-size:11px;font-weight:700;color:var(--muted);border-top:1px solid var(--border);margin-top:4px;cursor:pointer}
 #exo-ac .ac-ft:hover{color:var(--text)}
+
+#sd-tt{position:fixed;z-index:5000;display:none;max-width:280px;background:var(--s1);border:1px solid var(--border);border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.5);padding:10px 12px;font-size:12px;line-height:1.5;color:var(--text);pointer-events:none}
+#sd-tt .tt-h{font-weight:800;font-size:12px;margin-bottom:2px}
+#sd-tt .tt-e{font-size:11px;color:var(--muted);margin-bottom:6px}
+#sd-tt .tt-s{font-size:12px}
+#sd-tt .tt-s b{font-weight:800}
+#sd-tt .tt-r{font-size:10px;font-weight:800;color:var(--warn)}
+#sd-tt .tt-f{margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+#sd-tt .tt-f b{color:var(--text)}
+.sd-pt{cursor:pointer;outline:none}
 </style>
   <!-- Firebase SDK -->
   <script type="module">
@@ -6278,7 +6288,9 @@ function renderAdvancedAnalytics(clientId){
         intensity:Math.round(intensity*10)/10,
         tonnagePerSet:Math.round(tonnagePerSet*10)/10,
         feel:e.feel||0,avgRpe,method:e.method||'Classique',position:exoPosition+1,
-        contextCoeff:Math.round(contextCoeff*100)/100
+        contextCoeff:Math.round(contextCoeff*100)/100,
+        series:(e.seriesData||[]).filter(sd=>sd&&(sd.reps||sd.load)).map(sd=>({r:sd.reps||'?',l:sd.load||'?',rpe:sd.rpe||''})),
+        exoLabel:e.exo+(e.variant?` (${e.variant})`:'')
       });
     });
   });
@@ -6415,7 +6427,7 @@ function renderAdvancedAnalytics(clientId){
       chartHtml=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px;border-radius:4px;background:var(--s1)">
         <polyline points="${ptsV.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>
         <polyline points="${ptsR.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 3" opacity=".35" stroke-linecap="round"/>
-        ${ptsV.map((p,i)=>{const rpe=data[i].avgRpe;const rpeCol=rpe?(rpe<=5?'#22c55e':rpe<=7?'#f59e0b':'#ef4444'):'';return `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${col}"><title>${data[i].date}\nVol norm: ${data[i].volNorm}kg\n1RM norm: ${data[i].est1RMNorm}kg\nVol brut: ${data[i].volume}kg\nMax: ${data[i].maxLoad}kg${rpe?'\nRPE: '+rpe+'/10':''}\nCoeff: ×${data[i].contextCoeff}\n${['','😓','😐','🙂','💪','🔥'][data[i].feel]} ${data[i].method} #${data[i].position}</title></circle>${rpe?`<circle cx="${p[0]}" cy="${H-5}" r="2.5" fill="${rpeCol}" opacity=".7"><title>RPE ${rpe}/10</title></circle>`:''}`}).join('')}
+        ${ptsV.map((p,i)=>{const rpe=data[i].avgRpe;const rpeCol=rpe?(rpe<=5?'#22c55e':rpe<=7?'#f59e0b':'#ef4444'):'';const _d=data[i];const _tip=_sdTip(_d);return `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${col}"></circle><circle class="sd-pt" cx="${p[0]}" cy="${p[1]}" r="11" fill="transparent" data-tip="${_tip}" tabindex="0" aria-label="Séance du ${_d.date}"></circle>${rpe?`<circle cx="${p[0]}" cy="${H-5}" r="2.5" fill="${rpeCol}" opacity=".7"><title>RPE ${rpe}/10</title></circle>`:''}`}).join('')}
       </svg>
       <div style="display:flex;gap:3px;font-size:9px;color:var(--muted);margin-top:2px;justify-content:space-between">
         <span>━ vol. normalisé</span><span style="opacity:.5">┄ 1RM normalisé</span>${data.some(d=>d.avgRpe)?'<span style="color:var(--warn)">● RPE</span>':''}
@@ -6505,6 +6517,30 @@ function renderAdvancedAnalytics(clientId){
   }
   return h;
 }
+
+// ── Infobulle des points du graphique (suivi) ──
+function _sdTip(d){
+  const e=v=>String(v==null?'':(typeof v==='number'?String(v).replace('.',','):v)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const ser=(d.series||[]).map((x,i)=>`<div class='tt-s'><b>S${i+1}</b> ${e(x.r)} reps × <b>${e(x.l)} kg</b>${x.rpe?` <span class='tt-r'>RPE ${e(x.rpe)}</span>`:''}</div>`).join('');
+  const html=`<div class='tt-h'>${e(d.date)}${d.seance?` · ${e(d.seance)}`:''}</div>${d.exoLabel?`<div class='tt-e'>${e(d.exoLabel)}</div>`:''}${ser}<div class='tt-f'>Charge max <b>${e(d.maxLoad)} kg</b> · Volume ${e(d.volume)} kg · 1RM estimé ${e(d.est1RM)} kg${d.avgRpe?` · RPE moyen ${e(d.avgRpe)}`:''}</div>`;
+  return e(html);
+}
+(function(){
+  let tt=null;
+  const show=(pt,x,y)=>{ if(!tt){ tt=document.createElement('div'); tt.id='sd-tt'; document.body.appendChild(tt); }
+    tt.innerHTML=pt.getAttribute('data-tip'); tt.style.display='block';
+    const w=tt.offsetWidth,h=tt.offsetHeight; let L=x+14, T=y-h-12;
+    if(L+w>window.innerWidth-8) L=x-w-14; if(L<8) L=8; if(T<8) T=y+16;
+    tt.style.left=L+'px'; tt.style.top=T+'px'; };
+  const hide=()=>{ if(tt) tt.style.display='none'; };
+  document.addEventListener('pointerover',e=>{ const pt=e.target.closest&&e.target.closest('.sd-pt'); if(pt&&e.pointerType==='mouse') show(pt,e.clientX,e.clientY); });
+  document.addEventListener('pointermove',e=>{ const pt=e.target.closest&&e.target.closest('.sd-pt'); if(pt&&e.pointerType==='mouse') show(pt,e.clientX,e.clientY); });
+  document.addEventListener('pointerout',e=>{ if(e.target.closest&&e.target.closest('.sd-pt')&&e.pointerType==='mouse') hide(); });
+  document.addEventListener('click',e=>{ const pt=e.target.closest&&e.target.closest('.sd-pt'); if(pt){ const r=pt.getBoundingClientRect(); show(pt,r.left+r.width/2,r.top); e.stopPropagation(); } else hide(); },true);
+  document.addEventListener('focusin',e=>{ if(e.target.classList&&e.target.classList.contains('sd-pt')){ const r=e.target.getBoundingClientRect(); show(e.target,r.left+r.width/2,r.top); } });
+  document.addEventListener('focusout',e=>{ if(e.target.classList&&e.target.classList.contains('sd-pt')) hide(); });
+  document.addEventListener('scroll',hide,true);
+})();
 // ── Masquer un exercice du suivi (sans toucher aux séances enregistrées) ──
 function _suiviHiddenSet(clientId){ return new Set(((S.exoHiddenSuivi||{})[clientId])||[]); }
 function hideExoInSuivi(clientId,key){
