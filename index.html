@@ -1078,6 +1078,103 @@ a.contact-link:hover{text-decoration:underline;}
 #sd-tt .tt-f{margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
 #sd-tt .tt-f b{color:var(--text)}
 .sd-pt{cursor:pointer;outline:none}
+
+/* ════ Ressources : bibliothèque ════ */
+.rl-sec{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:4px 2px 10px}
+.rl-for{margin-bottom:18px}
+.rl-bar{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.rl-search{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:0 12px;color:var(--muted)}
+.rl-search input{flex:1;border:0!important;background:transparent!important;padding:12px 0!important;font-size:15px;color:var(--text);outline:none;box-shadow:none!important}
+.rl-search:focus-within{border-color:var(--red)}
+.rl-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.rl-chips::-webkit-scrollbar{display:none}
+.rl-chip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted);font:700 12.5px inherit;cursor:pointer;white-space:nowrap}
+.rl-chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.rl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:600px){.rl-grid{grid-template-columns:1fr 1fr;gap:10px}}
+.rl-tile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:150px;padding:14px;border-radius:16px;background:var(--s1);border:1px solid var(--border);color:var(--text);cursor:pointer;font:inherit;transition:transform .18s,border-color .18s,box-shadow .18s;overflow:hidden}
+.rl-tile::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.rl-tile:hover{border-color:color-mix(in srgb,var(--red) 45%,var(--border));transform:translateY(-2px)}
+.rl-tile:hover::after{transform:scaleX(1)}
+.rl-tile:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.rl-tile:active{transform:scale(.98)}
+.rl-ic{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:var(--s3);color:var(--text);flex:none}
+.rl-ic .ei-ic{width:21px;height:21px}
+.rl-c-entrainement{background:rgba(214,40,40,.14);color:#ef5350}
+.rl-c-nutrition{background:rgba(34,197,94,.13);color:#22c55e}
+.rl-c-recuperation{background:rgba(99,102,241,.15);color:#818cf8}
+.rl-c-mental{background:rgba(245,158,11,.14);color:#f59e0b}
+.rl-c-suivi{background:rgba(56,189,248,.13);color:#38bdf8}
+.rl-c-appli{background:rgba(148,163,184,.15);color:#cbd5e1}
+.rl-t{font-weight:800;font-size:14.5px;line-height:1.25}
+.rl-x{font-size:12px;line-height:1.45;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rl-m{margin-top:auto;font-size:11px;font-weight:700;color:var(--muted)}
+.rl-empty{opacity:.65;border-style:dashed}
+.rl-add{border-style:dashed;align-items:center;justify-content:center;text-align:center;background:transparent}
+.rl-add .rl-ic{background:var(--red-dim);color:var(--red)}
+.rl-new{position:absolute;top:10px;right:10px;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--red);color:#fff;animation:rlPulse 2s ease-in-out infinite}
+@keyframes rlPulse{50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--red) 18%,transparent)}}
+.rl-none{grid-column:1/-1;padding:18px;text-align:center;color:var(--muted);font-size:13px}
+/* Entrée : les fiches se posent comme des disques sur un rack */
+.rl-anim .rl-tile{animation:rlDrop .55s cubic-bezier(.3,1.35,.5,1) both;animation-delay:calc(var(--d,0)*45ms)}
+@keyframes rlDrop{0%{opacity:0;transform:translateY(-18px) rotate(-2.5deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+/* ════ Lecture d'une fiche ════ */
+html.rd-lock,html.rd-lock body{overflow:hidden}
+.rd-ov{position:fixed;inset:0;z-index:3500;display:none}
+.rd-ov.open{display:block}
+.rd-sheet{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column}
+.rd-hd{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--border);background:var(--s1)}
+.rd-back{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--border);background:var(--s2);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rd-back .ei-ic{transform:rotate(180deg);width:20px;height:20px}
+.rd-hd-t{flex:1;min-width:0;font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-prog{flex:none;width:112px}
+.rd-bb{width:100%;height:28px;display:block;overflow:visible}
+.rd-bar-l{stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;transition:stroke .3s}
+.rd-col{fill:var(--muted)}
+.rd-pl{fill:var(--s3);transform-box:fill-box;transform-origin:center;transition:fill .25s}
+.rd-pl.on{fill:var(--red);animation:rdPlate .38s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rdPlate{0%{transform:translateY(-7px) scaleY(.85)}100%{transform:none}}
+.rd-done .rd-pl.on{fill:#22c55e}
+.rd-done .rd-bar-l{stroke:#22c55e}
+.rd-done .rd-bb{animation:rdLift .6s ease}
+@keyframes rdLift{40%{transform:translateY(-4px)}100%{transform:none}}
+.rd-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.rd-art{max-width:680px;margin:0 auto;padding:22px 20px calc(40px + env(safe-area-inset-bottom));font-size:16px;line-height:1.7;color:var(--text)}
+.rd-cat{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--muted)}
+.rd-cat .rl-ic{width:30px;height:30px;border-radius:9px}
+.rd-cat .rl-ic .ei-ic{width:17px;height:17px}
+.rd-title{font-family:'Oswald',sans-serif;font-size:clamp(26px,6vw,34px);line-height:1.1;letter-spacing:.5px;margin:12px 0 14px}
+.rd-art h3{font-family:'Oswald',sans-serif;font-size:19px;letter-spacing:.4px;margin:26px 0 8px;padding-top:4px;scroll-margin-top:12px;border-radius:6px;transition:background .6s}
+.rd-art h3.rd-flash{background:color-mix(in srgb,var(--red) 22%,transparent)}
+.rd-art p{margin:0 0 12px}
+.rd-art ul{margin:0 0 14px;padding-left:20px}
+.rd-art li{margin:5px 0}
+.rd-art li::marker{color:var(--red)}
+.rd-art strong{color:var(--text);font-weight:800}
+.rd-key{position:relative;margin:16px 0;padding:14px 16px 14px 18px;border-radius:12px;background:var(--red-dim);border:1px solid color-mix(in srgb,var(--red) 30%,transparent);font-weight:600}
+.rd-key-l{display:block;font-size:10.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+.rd-end{display:flex;align-items:center;justify-content:center;gap:8px;margin:30px 0 6px;padding:14px;border-radius:12px;border:1px dashed var(--border);color:var(--muted);font-weight:800;font-size:13px;transition:all .3s}
+.rd-done .rd-end{border-style:solid;border-color:#22c55e;color:#22c55e;background:rgba(34,197,94,.08)}
+.rd-emptytxt{color:var(--muted);font-style:italic}
+.rd-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:16px;border-top:1px solid var(--border)}
+.rd-actions .btn{display:inline-flex;align-items:center;gap:6px}
+.rd-actions #rd-pins{flex-basis:100%}
+.rd-pinbox{margin-top:8px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--s1)}
+.rd-pin-h{font-size:12px;font-weight:800;margin-bottom:6px}
+.rd-pin-row{display:flex;align-items:center;gap:10px;padding:8px 2px;font-size:14px;cursor:pointer}
+.rd-pin-row input{width:18px;height:18px;accent-color:var(--red)}
+/* Éditeur */
+.mr-tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.mr-tools button{min-height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--s2);color:var(--text);font:700 12px inherit;cursor:pointer}
+.mr-tools button:hover{border-color:var(--red)}
+#mr-prev{max-height:55vh;overflow:auto;border:1px solid var(--border);border-radius:var(--rs);background:var(--bg)}
+.rd-art-prev{padding:16px;font-size:14.5px}
+/* « ? » discret à côté de la méthode */
+.mt-help{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:5px;border-radius:50%;border:1px solid var(--border);background:var(--s2);color:var(--muted);font:800 11px inherit;cursor:pointer;vertical-align:middle;padding:0}
+.mt-help:hover,.mt-help:focus-visible{color:#fff;background:var(--red);border-color:var(--red)}
+.rpe-help{text-align:center;font-size:12px;color:var(--muted);margin:10px 0 2px}
+.rpe-help button{border:0;background:none;color:var(--red);font:700 12px inherit;text-decoration:underline;cursor:pointer;padding:4px}
+@media(prefers-reduced-motion:reduce){.rl-anim .rl-tile,.rd-pl.on,.rd-done .rd-bb,.rl-new{animation:none!important}.rl-tile,.rl-tile::after{transition:none}}
 </style>
   <!-- Firebase SDK -->
   <script type="module">
@@ -1580,7 +1677,7 @@ a.contact-link:hover{text-decoration:underline;}
 
       <!-- RESSOURCES -->
       <div class="tab-page" id="tp-ressources">
-        <div class="ph"><div><div class="pt">Mes <span>ressources</span></div></div><button class="btn btn-ghost btn-sm" onclick="openAddVideo()">+ Vidéo</button></div>
+        <div class="ph"><div><div class="pt">Mes <span>ressources</span></div></div><div style="display:flex;gap:8px"><button class="btn btn-red btn-sm" onclick="openEditRes('__new')">+ Fiche</button><button class="btn btn-ghost btn-sm" onclick="openAddVideo()">+ Vidéo</button></div></div>
         <div id="res-coach"></div>
       </div>
 
@@ -1754,12 +1851,19 @@ a.contact-link:hover{text-decoration:underline;}
 
 <!-- MODAL: EDIT RESOURCE -->
 <div class="modal-ov" id="mod-res">
-  <div class="modal">
-    <div class="modal-title">Modifier la ressource</div>
-    <div class="modal-sub" id="mr-sub"></div>
+  <div class="modal" style="max-width:720px">
+    <div class="modal-title" id="mr-sub">Modifier la fiche</div>
     <input type="hidden" id="mr-id">
-    <div class="field"><label class="flabel">Contenu</label><textarea id="mr-content" rows="12" style="min-height:220px" placeholder="Conseils, protocoles, plans..."></textarea></div>
-    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('mod-res')">Annuler</button><button class="btn btn-red" onclick="saveRes()">Sauvegarder</button></div>
+    <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px">
+      <div class="field"><label class="flabel" for="mr-title">Titre</label><input type="text" id="mr-title" placeholder="Ex : Bien dormir pour progresser"></div>
+      <div class="field"><label class="flabel" for="mr-cat">Catégorie</label><select id="mr-cat"></select></div>
+    </div>
+    <div class="field"><label class="flabel" for="mr-content">Contenu</label>
+      <div class="mr-tools"><button type="button" onclick="resFmt('h')">Titre de partie</button><button type="button" onclick="resFmt('bold')"><b>Gras</b></button><button type="button" onclick="resFmt('li')">• Liste</button><button type="button" onclick="resFmt('key')">À retenir</button><button type="button" id="mr-prevbtn" onclick="resTogglePreview()" style="margin-left:auto">Aperçu</button></div>
+      <textarea id="mr-content" rows="14" style="min-height:280px;font-size:14px;line-height:1.55" placeholder="Écris ta fiche. Utilise les boutons pour la mise en forme."></textarea>
+      <div id="mr-prev" style="display:none"></div>
+    </div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('mod-res')">Annuler</button><button class="btn btn-red" onclick="saveRes()">Enregistrer</button></div>
   </div>
 </div>
 
@@ -1794,7 +1898,7 @@ a.contact-link:hover{text-decoration:underline;}
     <div class="modal-title">Ajouter une vidéo</div>
     <input type="hidden" id="mv-id">
     <div class="field"><label class="flabel">Titre</label><input type="text" id="mv-title" placeholder="Technique du squat barre"></div>
-    <div class="field"><label class="flabel">Lien vidéo (Google Drive, mp4...)</label><input type="url" id="mv-url" placeholder="https://drive.google.com/file/d/..."></div>
+    <div class="field"><label class="flabel">Lien vidéo (Instagram, YouTube, Google Drive…)</label><input type="url" id="mv-url" placeholder="https://drive.google.com/file/d/..."></div>
     <div class="field"><label class="flabel">Description</label><textarea id="mv-desc" rows="2" placeholder="Points clés à observer..."></textarea></div>
     <div style="background:var(--s2);border-radius:var(--rs);padding:10px;font-size:11px;color:var(--muted);line-height:1.6">💡 Google Drive : partage en "Tout le monde avec le lien" puis colle l'URL ici.</div>
     <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('mod-video')">Annuler</button><button class="btn btn-red" onclick="saveVideo()">Ajouter</button></div>
@@ -5131,7 +5235,7 @@ function renderSeanceContent(s,isActive,pid,idx,withLog,preview=false,progIdOver
           dsHtml+=`<tr class="ds-sub-row"><td><span style="color:var(--warn);font-size:10px">↘ drop ${di+1}</span></td><td>${dr.reps}</td><td>${dr.load||'—'}</td></tr>`;
         });
       });
-      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name}${_exoInfoBtn(e.name)}${e.variant?' <span style="font-size:12px;color:var(--muted);font-weight:400;font-style:italic">('+e.variant+')</span>':''}</div><div class="exo-detail-badge">${MT(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>Série</th><th>Rép.</th><th>Charge</th><th>Repos</th></tr></thead><tbody>${dsHtml}</tbody></table></td></tr>`;
+      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name}${_exoInfoBtn(e.name)}${e.variant?' <span style="font-size:12px;color:var(--muted);font-weight:400;font-style:italic">('+e.variant+')</span>':''}</div><div class="exo-detail-badge">${MT(e.method)}${_mtHelp(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>Série</th><th>Rép.</th><th>Charge</th><th>Repos</th></tr></thead><tbody>${dsHtml}</tbody></table></td></tr>`;
     } else if(e.method==='Rest-Pause' && e.methodData && e.methodData.sets){
       const md=e.methodData;
       let rpHtml='';
@@ -5142,7 +5246,7 @@ function renderSeanceContent(s,isActive,pid,idx,withLog,preview=false,progIdOver
           rpHtml+=`<tr class="ds-sub-row"><td><span style="color:var(--info);font-size:10px">↩ relance ${ri+1}</span> ${r.reps}</td><td>=</td><td>${ri===st.relances.length-1?(md.restEnd||"2'00"):(st.pause||'15s')}</td></tr>`;
         });
       });
-      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name}${_exoInfoBtn(e.name)}${e.variant?' <span style="font-size:12px;color:var(--muted);font-weight:400;font-style:italic">('+e.variant+')</span>':''}</div><div class="exo-detail-badge">${MT(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>Bloc</th><th>Rép.</th><th>Charge</th><th>Repos</th></tr></thead><tbody>${rpHtml}</tbody></table></td></tr>`;
+      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name}${_exoInfoBtn(e.name)}${e.variant?' <span style="font-size:12px;color:var(--muted);font-weight:400;font-style:italic">('+e.variant+')</span>':''}</div><div class="exo-detail-badge">${MT(e.method)}${_mtHelp(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>Bloc</th><th>Rép.</th><th>Charge</th><th>Repos</th></tr></thead><tbody>${rpHtml}</tbody></table></td></tr>`;
     } else if(e.method==='Circuit' && e.methodData && e.methodData.stations){
       const md=e.methodData;
       let ctHtml=`<tr style="background:rgba(56,189,248,.05)"><td colspan="4" style="font-size:10px;color:var(--info);padding:4px 8px">🔄 ${md.tours} tours · Repos entre tours: ${md.reposTours||'—'} · Repos entre stations: ${md.reposStations||'0'}</td></tr>`;
@@ -5150,7 +5254,7 @@ function renderSeanceContent(s,isActive,pid,idx,withLog,preview=false,progIdOver
         const prescrit=st.type==='durée'?st.durée:st.reps;
         ctHtml+=`<tr><td style="color:var(--info);font-weight:700">${si+1}</td><td>${st.name||'Station '+(si+1)}</td><td>${prescrit||'—'}${st.type==='durée'?' (durée)':''}</td><td>${st.load||'PDC'}</td></tr>`;
       });
-      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name||'Circuit'}</div><div class="exo-detail-badge">${MT(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>#</th><th>Station</th><th>Rép./Durée</th><th>Charge</th></tr></thead><tbody>${ctHtml}</tbody></table></td></tr>`;
+      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name||'Circuit'}</div><div class="exo-detail-badge">${MT(e.method)}${_mtHelp(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>#</th><th>Station</th><th>Rép./Durée</th><th>Charge</th></tr></thead><tbody>${ctHtml}</tbody></table></td></tr>`;
     } else if((e.method==='Superset'||e.method==='Bi-Set'||e.method==='Tri-Set') && e.methodData && e.methodData.exercises){
       const md=e.methodData;
       const labels=['A','B','C'];const colors2=['#c0152a','#3b82f6','#22c55e'];
@@ -5162,7 +5266,7 @@ function renderSeanceContent(s,isActive,pid,idx,withLog,preview=false,progIdOver
           ssHtml+=`<tr${ei>0?' class="ds-sub-row"':''}><td${ei===0?' rowspan="'+set.exos.length+'" style="vertical-align:middle;font-weight:700"':' style="display:none"'}>${si+1}</td><td><span style="color:${colors2[ei]};font-weight:700">${labels[ei]}</span> ${exName}${exVar}</td><td>${exD.reps||'—'}</td><td>${exD.load||'—'}</td>${ei===0?`<td rowspan="${set.exos.length}" style="vertical-align:middle">${set.rest||"1'30"}</td>`:''}</tr>`;
         });
       });
-      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name||e.method}</div><div class="exo-detail-badge">${MT(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>Série</th><th>Exercice</th><th>Rép.</th><th>Charge</th><th>Repos</th></tr></thead><tbody>${ssHtml}</tbody></table></td></tr>`;
+      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name||e.method}</div><div class="exo-detail-badge">${MT(e.method)}${_mtHelp(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>Série</th><th>Exercice</th><th>Rép.</th><th>Charge</th><th>Repos</th></tr></thead><tbody>${ssHtml}</tbody></table></td></tr>`;
     } else if(e.method==='EMOM' && e.methodData){
       const md=e.methodData;
       let emHtml=`<tr style="background:rgba(245,158,11,.05)"><td colspan="3" style="font-size:10px;color:var(--warn);padding:4px 8px">⏱ ${md.duration} min · Mode: ${md.mode==='alternate'?'Alternance':'Même exo'} · Repos = temps restant dans la minute</td></tr>`;
@@ -5170,27 +5274,27 @@ function renderSeanceContent(s,isActive,pid,idx,withLog,preview=false,progIdOver
         const minInfo=md.mode==='alternate'?(md.exercises.length>1?`Min ${ei%2===0?'impaires':'paires'}`:'Chaque min'):'Chaque min';
         emHtml+=`<tr><td style="color:var(--warn);font-weight:700">${ei+1}</td><td>${ex.name||'—'}</td><td>${ex.reps||'—'} rép. ${ex.load?'× '+ex.load:''} <span style="font-size:9px;color:var(--muted)">(${minInfo})</span></td></tr>`;
       });
-      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name||'EMOM'}</div><div class="exo-detail-badge">${MT(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>#</th><th>Exercice</th><th>Prescription</th></tr></thead><tbody>${emHtml}</tbody></table></td></tr>`;
+      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name||'EMOM'}</div><div class="exo-detail-badge">${MT(e.method)}${_mtHelp(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>#</th><th>Exercice</th><th>Prescription</th></tr></thead><tbody>${emHtml}</tbody></table></td></tr>`;
     } else if(e.method==='AMRAP' && e.methodData){
       const md=e.methodData;
       let amHtml=`<tr style="background:rgba(192,21,42,.05)"><td colspan="3" style="font-size:10px;color:var(--red);padding:4px 8px">🔥 ${md.duration} min · Max de tours · Pas de repos programmé</td></tr>`;
       md.exercises.forEach((ex,ei)=>{
         amHtml+=`<tr><td style="color:var(--red);font-weight:700">${ei+1}</td><td>${ex.name||'—'}</td><td>${ex.reps||'—'} rép. ${ex.load?'× '+ex.load:''}</td></tr>`;
       });
-      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name||'AMRAP'}</div><div class="exo-detail-badge">${MT(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>#</th><th>Exercice</th><th>Prescription</th></tr></thead><tbody>${amHtml}</tbody></table></td></tr>`;
+      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name||'AMRAP'}</div><div class="exo-detail-badge">${MT(e.method)}${_mtHelp(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>#</th><th>Exercice</th><th>Prescription</th></tr></thead><tbody>${amHtml}</tbody></table></td></tr>`;
     } else if(e.method==='Tabata' && e.methodData && e.methodData.exercises){
       const md=e.methodData;
       let tbHtml=`<tr style="background:rgba(245,158,11,.05)"><td colspan="3" style="font-size:10px;color:var(--warn);padding:4px 8px">⚡ ${md.work}s effort / ${md.rest}s repos × ${md.rounds} rounds</td></tr>`;
       md.exercises.forEach((ex,ei)=>{
         tbHtml+=`<tr><td style="color:var(--warn);font-weight:700">${ei+1}</td><td>${ex.name||'—'}</td><td>${ex.load||'PDC'}</td></tr>`;
       });
-      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name||'Tabata'}</div><div class="exo-detail-badge">${MT(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>#</th><th>Exercice</th><th>Charge</th></tr></thead><tbody>${tbHtml}</tbody></table></td></tr>`;
+      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name||'Tabata'}</div><div class="exo-detail-badge">${MT(e.method)}${_mtHelp(e.method)}</div>${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>#</th><th>Exercice</th><th>Charge</th></tr></thead><tbody>${tbHtml}</tbody></table></td></tr>`;
     } else if(e.detail&&e.setDetails&&e.setDetails.length){
       const _tempoSD=e.method==='Tempo'&&e.methodData&&e.methodData.tempo?`<div style="display:flex;gap:6px;align-items:center;margin:4px 0;background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.2);border-radius:4px;padding:6px 10px;font-size:11px"><span style="font-weight:700;color:#a855f7">⏱</span>${e.methodData.tempo.split('-').map(v=>'<span style="font-weight:700;background:rgba(139,92,246,.12);border-radius:3px;padding:2px 6px;min-width:22px;text-align:center">'+v+'s</span>').join('<span style="color:var(--border);font-size:8px">—</span>')}</div>`:'';
-      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name}${_exoInfoBtn(e.name)}${e.variant?' <span style="font-size:12px;color:var(--muted);font-weight:400;font-style:italic">('+e.variant+')</span>':''}</div><div class="exo-detail-badge">${MT(e.method)}</div>${_tempoSD}${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>Série</th><th>Rép.</th><th>Charge</th><th>Repos</th></tr></thead><tbody>${e.setDetails.map((sd,si)=>`<tr><td>${si+1}</td><td>${sd.reps}</td><td>${sd.load}</td><td>${sd.rest}</td></tr>`).join('')}</tbody></table></td></tr>`;
+      h+=`<tr><td colspan="6" class="exo-detail-cell"><div class="exo-detail-name">${e.name}${_exoInfoBtn(e.name)}${e.variant?' <span style="font-size:12px;color:var(--muted);font-weight:400;font-style:italic">('+e.variant+')</span>':''}</div><div class="exo-detail-badge">${MT(e.method)}${_mtHelp(e.method)}</div>${_tempoSD}${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}<table class="set-tbl"><thead><tr><th>Série</th><th>Rép.</th><th>Charge</th><th>Repos</th></tr></thead><tbody>${e.setDetails.map((sd,si)=>`<tr><td>${si+1}</td><td>${sd.reps}</td><td>${sd.load}</td><td>${sd.rest}</td></tr>`).join('')}</tbody></table></td></tr>`;
     } else {
       const tempoInfo=e.method==='Tempo'&&e.methodData&&e.methodData.tempo?`<div style="display:flex;gap:6px;align-items:center;margin-top:4px;background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.2);border-radius:4px;padding:6px 10px;font-size:11px"><span style="font-weight:700;color:#a855f7">⏱</span>${e.methodData.tempo.split('-').map(v=>'<span style="font-weight:700;background:rgba(139,92,246,.12);border-radius:3px;padding:2px 6px;min-width:22px;text-align:center">'+v+'s</span>').join('<span style="color:var(--border);font-size:8px">—</span>')}</div>`:'';
-      h+=`<tr class="exo-row"><td><span class="mono">${String(i+1).padStart(2,'0')}</span></td><td><div style="font-weight:800">${e.name}${_exoInfoBtn(e.name)}${e.variant?` <span style="font-size:11px;color:var(--muted);font-weight:400;font-style:italic">(${e.variant})</span>`:''}</div>${MT(e.method)}${tempoInfo}${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}</td><td><span class="mono">${e.sets}</span></td><td><span class="mono">${e.reps}</span></td><td><span class="mono">${e.load}</span></td><td><span class="mono">${e.rest}</span></td></tr>`;
+      h+=`<tr class="exo-row"><td><span class="mono">${String(i+1).padStart(2,'0')}</span></td><td><div style="font-weight:800">${e.name}${_exoInfoBtn(e.name)}${e.variant?` <span style="font-size:11px;color:var(--muted);font-weight:400;font-style:italic">(${e.variant})</span>`:''}</div>${MT(e.method)}${_mtHelp(e.method)}${tempoInfo}${e.tech?`<div class="tech-note">💡 ${e.tech}</div>`:''}${_demoHtml}</td><td><span class="mono">${e.sets}</span></td><td><span class="mono">${e.reps}</span></td><td><span class="mono">${e.load}</span></td><td><span class="mono">${e.rest}</span></td></tr>`;
     }
     if(withLog&&!preview){
       let seriesHtml='';
@@ -5436,6 +5540,7 @@ function renderSeanceContent(s,isActive,pid,idx,withLog,preview=false,progIdOver
     if(doneDate){
       h+=`<div class="seance-done-banner">✅ Séance effectuée le ${doneDate} <button style="background:none;border:none;color:var(--muted);font-size:10px;cursor:pointer;text-decoration:underline;margin-left:8px" onclick="undoneSeance(${effectivePid},${idx},${effectiveWeekIdx})">Annuler</button></div>`;
     } else {
+      if(_resList().some(r=>r.id==='rpe')) h+=`<div class="rpe-help">RPE = effort ressenti sur 10 · <button type="button" onclick="openResFiche('rpe')">Comprendre le RPE</button></div>`;
       h+=`<button class="save-seance-btn" onclick="saveSeanceLog(${effectivePid},${idx},${effectiveWeekIdx},'${pid}')">💾 Sauvegarder cette séance</button>`;
       h+=`<button class="skip-seance-btn" onclick="skipSeance(${effectivePid},${idx},${effectiveWeekIdx})">⏭ Passer cette séance</button>`;
     }
@@ -6928,6 +7033,510 @@ function saveMesure(){
 }
 
 // ── RESOURCES ──
+// ── Fiches ressources par défaut (rédigées pour CoachSpace) ──
+const RES_CATS=[
+  {id:'entrainement',label:'Entraînement',ic:'dumbbell'},
+  {id:'nutrition',label:'Nutrition',ic:'plate'},
+  {id:'recuperation',label:'Récupération',ic:'moon'},
+  {id:'mental',label:'Mental',ic:'target'},
+  {id:'suivi',label:'Suivi & mesures',ic:'ruler'},
+  {id:'appli',label:'Bien utiliser l\'appli',ic:'mobile'}
+];
+const RES_DEFAULTS=[
+{id:'nutrition',cat:'nutrition',ic:'plate',title:'Guide nutritionnel',content:`Pas besoin d'un régime compliqué pour progresser. Quelques repères simples, tenus dans la durée, font 90 % du résultat.
+
+## Les protéines, ta priorité
+- Vise **1,6 à 2 g de protéines par kg de poids de corps** et par jour. Exemple : 65 kg → environ 105 à 130 g par jour.
+- Répartis-les sur 3 ou 4 repas : 25 à 40 g par repas.
+- Sources faciles : œufs, poulet, dinde, poisson, viande maigre, fromage blanc, skyr, tofu, lentilles, pois chiches.
+
+## L'assiette type
+- **La moitié** : des légumes (crus ou cuits).
+- **Un quart** : une source de protéines.
+- **Un quart** : des féculents (riz, pâtes, pommes de terre, pain complet, quinoa…).
+- **Un peu** de bonnes graisses : huile d'olive ou de colza, avocat, oléagineux.
+
+> Si chaque repas ressemble à cette assiette, tu as déjà fait l'essentiel.
+
+## Selon ton objectif
+- **Prendre du muscle** : mange un peu plus que tes besoins (environ +200 à +300 kcal par jour). Le poids doit monter doucement, autour de 0,25 à 0,5 kg par mois si tu débutes.
+- **Perdre du gras** : un déficit modéré (environ −300 à −500 kcal par jour), en gardant beaucoup de protéines pour protéger ton muscle. Un bon rythme : 0,5 à 1 % de ton poids par semaine.
+- **Te maintenir** : garde des repas réguliers et surveille l'évolution de tes mensurations plutôt que la balance au jour le jour.
+
+## Autour de la séance
+- **1 à 3 h avant** : un repas avec des glucides et des protéines, pas trop gras (ex. riz + poulet, ou flocons d'avoine + fromage blanc).
+- **Après** : un repas ou une collation avec des protéines et des glucides dans les heures qui suivent. Pas de panique, il n'y a pas de « fenêtre » de 30 minutes à ne pas rater.
+
+## L'hydratation
+- Environ **30 à 35 ml d'eau par kg** et par jour, plus 0,5 L par heure d'entraînement.
+- Le bon indicateur : des urines jaune clair.
+
+## Les pièges classiques
+- Les boissons sucrées et l'alcool, qui ajoutent beaucoup de calories sans rassasier.
+- Sauter un repas puis compenser le soir.
+- « Healthy » ne veut pas dire peu calorique : granola, jus, oléagineux, avocat se mangent avec mesure.
+
+> Régularité plutôt que perfection : bien manger 80 % du temps et garder 20 % de souplesse, c'est ce qui tient sur la durée.
+
+Le compteur de calories et les recettes sont dans l'onglet **Nutrition**. Si tu as une maladie, une allergie ou un régime particulier, demande l'avis d'un médecin ou d'un diététicien.`},
+
+{id:'mental',cat:'mental',ic:'target',title:'Mental & motivation',content:`La motivation va et vient. Ce qui fait la différence, ce sont les habitudes qui te font venir même les jours sans.
+
+## La discipline avant la motivation
+- La motivation te fait commencer, **l'habitude te fait continuer**.
+- Bloque tes séances dans ton agenda comme un rendez-vous important, toujours aux mêmes créneaux si possible.
+- Prépare ton sac la veille. Moins tu as de décisions à prendre, plus c'est facile d'y aller.
+
+## La règle des 2 jours
+- Tu peux rater une séance, ça arrive à tout le monde.
+- **Ne rate jamais deux séances d'affilée.** C'est ce qui empêche une petite pause de devenir un arrêt.
+
+## La séance minimum
+- Les jours où tu n'as pas l'énergie, fais une version courte : l'échauffement et les 2 premiers exercices.
+- Souvent, une fois lancé, tu finis la séance. Et sinon, tu as quand même entretenu l'habitude.
+
+## Des objectifs qui motivent
+- Un objectif précis et daté : « tenir 10 pompes d'ici fin mars », plutôt que « être en forme ».
+- Découpe-le en petites étapes, une par mois.
+- Regarde ta progression dans l'appli : tes **records**, tes charges et tes mensurations montrent le chemin parcouru, même quand le miroir ne le montre pas encore.
+
+## Les plateaux
+- Progresser n'est jamais une ligne droite. Des semaines plus difficiles sont normales.
+- Vérifie trois choses : ton sommeil, ton alimentation et ton stress. Le blocage vient souvent de là.
+- Parles-en à ton coach : c'est son rôle d'ajuster le programme.
+
+## Arrête de te comparer
+- Compare-toi uniquement à toi d'il y a 3 mois.
+- Les réseaux sociaux montrent des résultats, rarement les années de travail derrière.
+
+> Le meilleur programme est celui que tu suis. Viens, fais de ton mieux ce jour-là, et recommence.`},
+
+{id:'journal_guide',cat:'suivi',ic:'note',title:'Journal de bord',content:`Noter quelques lignes après chaque séance t'aide à comprendre ce qui marche pour toi, et aide ton coach à ajuster ton programme.
+
+## Ce qu'il faut noter
+- **Ton ressenti** de la séance (facile, correct, difficile).
+- **Ton sommeil** de la nuit précédente.
+- **Ton énergie** et ton niveau de stress.
+- **Les douleurs ou gênes**, même légères : où et sur quel exercice.
+- Ce que tu as mangé avant, si tu as senti une différence.
+
+## Où le noter dans CoachSpace
+- Le **ressenti** de chaque exercice (les petits visages) et le **RPE** de chaque série.
+- La **note** sous un exercice : « gêne à l'épaule gauche en bas du mouvement ».
+- Le **retour de séance** à la fin : il arrive directement chez ton coach.
+
+## Un exemple
+> « Nuit courte (6 h), un peu fatiguée. Squat lourd à la dernière série, RPE 9. Petite gêne au genou droit sur les fentes, disparue après. Bonne séance quand même. »
+
+## Pourquoi c'est utile
+- Tu repères tes schémas : « je suis plus forte quand je dors 8 h », « le soir je perds de l'énergie ».
+- Ton coach voit ce que les chiffres ne disent pas, et adapte les charges.
+- En cas de douleur, on sait exactement quand et sur quoi elle est apparue.
+
+> Trois lignes honnêtes valent mieux qu'un long texte : l'important, c'est de le faire à chaque séance.`},
+
+{id:'rpe',cat:'entrainement',ic:'chart',title:'Comprendre le RPE',content:`Le RPE (« Rate of Perceived Exertion ») mesure **l'effort ressenti sur une série**, de 1 à 10. C'est la meilleure façon de dire à ton coach si la charge était adaptée.
+
+## L'échelle, simplement
+- **10** : impossible de faire une répétition de plus. Effort maximal.
+- **9** : tu aurais pu faire **1** répétition de plus.
+- **8** : tu aurais pu en faire **2** de plus.
+- **7** : tu aurais pu en faire **3** de plus.
+- **6** : encore 4 répétitions ou plus en réserve.
+- **5 et moins** : facile, comme une série d'échauffement.
+
+> La question à te poser : « Combien de répétitions j'avais encore en réserve, avec une bonne technique ? »
+
+## Comment le noter
+- Juste après la série, dans la case **RPE** à côté des répétitions et de la charge.
+- Une série = un RPE. Pas besoin de noter l'effort de toute la séance.
+- Une répétition « en réserve » compte seulement si elle aurait été propre. Si ta technique se dégrade, c'est déjà ta limite.
+
+## Pourquoi c'est utile
+- Deux séances à 40 kg peuvent être très différentes : RPE 7 un jour en forme, RPE 9 un jour de fatigue.
+- Ton coach s'en sert pour monter, garder ou baisser tes charges la séance suivante.
+- Pour la prise de muscle, la plupart des séries visent un **RPE de 7 à 9**.
+
+## Les erreurs fréquentes
+- Confondre douleur et effort : une douleur articulaire n'est pas un RPE 10, c'est un signal d'arrêt.
+- Toujours noter 10 « parce que c'était dur » : sois précis, c'est ce qui rend le suivi utile.
+- Oublier de le noter : même approximatif, il vaut mieux que rien.`},
+
+{id:'methodes',cat:'entrainement',ic:'timer',title:'Les méthodes de ton programme',content:`Ton programme utilise parfois des méthodes particulières. Voici comment les réaliser.
+
+## Classique
+- Tu fais tes répétitions, tu te reposes le temps indiqué, tu enchaînes la série suivante.
+
+## Tempo
+- Le tempo indique **la vitesse de chaque phase** du mouvement, en secondes, dans cet ordre : **descente – pause en bas – montée – pause en haut**.
+- Exemple **4-1-2-0** : tu descends en 4 secondes, tu marques 1 seconde de pause en bas, tu remontes en 2 secondes, et tu enchaînes sans pause en haut.
+- Exemple **3-0-1-1** : 3 secondes de descente, pas de pause en bas, 1 seconde pour monter, 1 seconde de pause en haut.
+- Un « X » veut dire : le plus vite possible, en gardant le contrôle.
+
+> Le tempo rend la charge plus difficile : c'est normal d'utiliser un peu moins lourd qu'en classique.
+
+## Superset, bi-set, tri-set
+- Tu enchaînes **2 exercices (ou 3) sans repos** entre eux, puis tu te reposes à la fin du tour.
+- Prépare tout le matériel avant de commencer pour ne pas perdre de temps.
+
+## Drop set
+- Tu fais ta série, puis **tu baisses immédiatement la charge** (environ 20 à 30 %) et tu continues sans repos.
+- À faire de préférence sur machine ou haltères, pour changer de charge rapidement.
+
+## Rest-pause
+- Tu fais ta série presque jusqu'à l'échec, **tu te reposes 10 à 20 secondes**, puis tu refais quelques répétitions avec la même charge.
+- Les répétitions supplémentaires (« relances ») se notent dans l'appli.
+
+## Pyramide
+- La charge monte et les répétitions baissent à chaque série (ex. 12, 10, 8 répétitions).
+- Les premières séries ne sont pas un échauffement : vise un vrai effort à chaque fois.
+
+## Cluster set
+- Une série découpée en petits blocs avec de courtes pauses (ex. 3 × 3 répétitions avec 15 secondes entre les blocs).
+- Ça permet de soulever plus lourd en gardant une bonne technique.
+
+## Circuit, EMOM, AMRAP, Tabata
+- **Circuit** : plusieurs exercices à la suite, puis repos, et on recommence.
+- **EMOM** : au début de chaque minute, tu fais le nombre de répétitions prévu, puis tu te reposes jusqu'à la minute suivante.
+- **AMRAP** : le maximum de tours ou de répétitions possible dans le temps donné.
+- **Tabata** : 20 secondes d'effort, 10 secondes de repos, 8 fois (4 minutes).`},
+
+{id:'echauffement',cat:'entrainement',ic:'flame',title:'L\'échauffement type',content:`Un bon échauffement prend 8 à 10 minutes. Il prépare tes articulations, réduit le risque de blessure et te rend plus fort dès la première série.
+
+## 1. Monter en température (3 à 5 min)
+- Vélo, rameur, tapis en marche inclinée ou corde à sauter, à intensité légère.
+- Tu dois commencer à avoir un peu chaud, sans être essoufflé.
+
+## 2. Mobilité ciblée (2 à 3 min)
+- Bouge les articulations qui vont travailler, sans t'arrêter longtemps sur chaque position.
+- **Haut du corps** : cercles de bras, rotations d'épaules avec un élastique, ouverture de la poitrine.
+- **Bas du corps** : cercles de hanches, fentes avec rotation, squats lents au poids du corps, mobilité de cheville.
+- Garde les étirements longs (30 secondes et plus) pour après la séance ou un autre moment.
+
+## 3. Activation (1 à 2 min)
+- Quelques répétitions faciles pour « réveiller » les muscles clés.
+- Exemples : pont fessier, marche latérale avec élastique, tirage élastique pour le dos.
+
+## 4. Séries d'approche
+- Avant ton **premier gros exercice**, monte progressivement la charge :
+- **50 %** de ta charge de travail × 8 répétitions
+- **70 %** × 5 répétitions
+- **85 %** × 2 à 3 répétitions
+- Puis tes séries prévues.
+
+> Les séries d'approche ne se notent pas dans l'appli : seules tes séries de travail comptent.
+
+## Les erreurs fréquentes
+- Aller directement à la charge de travail « pour gagner du temps ».
+- S'épuiser à l'échauffement : il doit te préparer, pas te fatiguer.`},
+
+{id:'appli',cat:'appli',ic:'mobile',title:'Bien utiliser CoachSpace',content:`Tout ce qu'il faut savoir pour noter tes séances et suivre ta progression.
+
+## Trouver ta séance
+- Va dans **Mon programme**, choisis la semaine en cours puis la séance du jour.
+- Le petit **i** à côté d'un exercice ouvre sa fiche : exécution, erreurs à éviter, photo.
+
+## Noter tes séries
+- Pour chaque série, indique **les répétitions**, **la charge** et ton **RPE**, puis coche la série.
+- En cochant, le **minuteur de repos** se lance avec le temps prévu par ton coach.
+- Tu peux ajouter une note sur un exercice et ton ressenti avec les petits visages.
+
+## Changer un exercice
+- Machine prise ou absente ? Utilise le bouton **Remplacer** : choisis un autre exercice, une variante ou une méthode. Ton historique garde le bon nom.
+
+## Valider la séance
+- À la fin, appuie sur **Sauvegarder cette séance**.
+- Le récap s'affiche avec ta progression et tes **nouveaux records**.
+- Tu peux laisser un **retour** à ton coach à ce moment-là.
+
+> Si l'appli se ferme en cours de séance, tes répétitions, charges et RPE sont gardés : rouvre-la et continue.
+
+## Sans réseau
+- En salle, la connexion est parfois mauvaise : pas de souci, ta séance est gardée sur ton téléphone et envoyée dès que le réseau revient.
+
+## Le reste du menu ☰
+- **Répertoire des exercices** : tous les exercices, par ordre alphabétique ou par muscle.
+- **Journal** : l'historique de tes séances.
+- **Nutrition & recettes** : compteur de calories et recettes.
+- **Ressources** : les fiches comme celle-ci.
+- **Documents** : les fichiers que ton coach a partagés avec toi.
+- **Réserver** : demander un créneau avec ton coach.
+- **Contact** : joindre ton coach.
+- **Mon profil** : tes informations et tes mesures.
+
+## Installer l'appli
+- Sur iPhone : dans Safari, bouton **Partager** puis **Sur l'écran d'accueil**.
+- Sur Android : menu ⋮ de Chrome puis **Installer l'application**.`},
+
+{id:'cycle',cat:'recuperation',ic:'calendar',title:'Cycle menstruel & entraînement',content:`Ton cycle peut influencer ton énergie, ta faim ou ton sommeil. La bonne nouvelle : tu peux t'entraîner à toutes les phases. L'idée est d'écouter ton corps, pas de suivre un calendrier rigide.
+
+## Les phases du cycle
+Un cycle dure en moyenne 28 jours, mais tout cycle entre 21 et 35 jours est considéré comme normal.
+- **Les règles** (environ J1 à J5) : début du cycle. Fatigue ou crampes possibles les premiers jours.
+- **La phase folliculaire** (environ J1 à J13) : les œstrogènes augmentent. Beaucoup de femmes se sentent plus en énergie.
+- **L'ovulation** (vers J14).
+- **La phase lutéale** (environ J15 à J28) : la progestérone augmente, la température du corps monte légèrement. Possibles : fatigue, rétention d'eau, fringales, irritabilité avant les règles.
+
+## Ce que disent les études
+- Les effets du cycle sur la force et la performance sont **en moyenne faibles et très variables d'une femme à l'autre**.
+- Il n'y a donc pas de règle valable pour tout le monde. Ce qui compte, c'est **ton propre ressenti**.
+
+> Pas besoin d'arrêter l'entraînement pendant les règles. Bouger soulage souvent les crampes.
+
+## Adapter ta séance selon ton ressenti
+- **Jour en forme** : profites-en pour pousser et viser de bonnes charges.
+- **Jour difficile** (douleurs, grosse fatigue) : garde la séance mais allège. Baisse un peu la charge ou le nombre de séries, vise un RPE plus bas (6 à 7), ou remplace par de la mobilité et du cardio doux.
+- Note-le dans ton **retour de séance** (par exemple « J2 des règles, fatiguée ») : ton coach comprendra une séance moins bonne et ajustera.
+
+## La balance et les mensurations
+- En fin de cycle, le poids peut monter de **1 à 2 kg à cause de l'eau**. Ce n'est pas du gras.
+- Pour comparer tes pesées et mensurations, prends-les **au même moment de ton cycle** chaque mois.
+
+## Alimentation et hydratation
+- En phase lutéale, la faim augmente souvent un peu. Prévois des collations riches en protéines (skyr, œufs, fromage blanc, oléagineux).
+- Bois régulièrement, surtout si tu as chaud ou que tu transpires plus.
+- Des règles abondantes augmentent le risque de **manque de fer** (fatigue inhabituelle, essoufflement). Mise sur les aliments riches en fer (viande rouge, boudin noir, lentilles, épinards) avec une source de vitamine C. Ne prends pas de complément de fer sans avis médical : une prise de sang permet de vérifier.
+
+## Suivre ton cycle
+- Une application de suivi ou un simple carnet suffit : note les jours de règles, ton énergie et tes douleurs.
+- Au bout de 2 ou 3 cycles, tu repères tes propres tendances et tu peux anticiper.
+- Ce que tu partages avec ton coach reste ton choix.
+
+## Contraception hormonale
+- Avec une pilule ou un stérilet hormonal, les phases sont différentes ou atténuées. Le principe reste le même : adapte-toi à ton ressenti.
+
+## Quand consulter un médecin
+- Absence de règles pendant 3 mois ou plus (hors grossesse et contraception qui les supprime). Avec beaucoup de sport, cela peut signaler que tu ne manges pas assez pour ta dépense.
+- Douleurs très fortes qui t'empêchent de faire tes activités.
+- Règles très abondantes, ou saignements entre les règles.
+- Si tu as une endométriose, une adénomiose ou une autre pathologie : suis les conseils de ton médecin. Le sport reste en général bénéfique, adapté à tes douleurs.
+
+> Cette fiche donne des repères généraux et ne remplace pas l'avis d'un professionnel de santé.`}
+];
+
+
+// ════════════════════════════════════════════
+// RESSOURCES : bibliothèque, lecture, éditeur, épingles
+// ════════════════════════════════════════════
+const _RES_LEGACY={recovery:{cat:'recuperation',ic:'moon'},measurements:{cat:'suivi',ic:'ruler'},nutrition:{cat:'nutrition',ic:'plate'},mental:{cat:'mental',ic:'target'},journal_guide:{cat:'suivi',ic:'note'}};
+function _resSlug(s){ return normalizeExoName(String(s||'').replace(/\*\*/g,'')).replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+function _resCatOf(id){ return RES_CATS.find(c=>c.id===id)||{id:'autre',label:'Autre',ic:'book'}; }
+// Liste affichée : fiches enregistrées + fiches par défaut (texte par défaut si la fiche est vide)
+function _resList(){
+  const del=new Set(S.resDeleted||[]);
+  const list=(S.resources||[]).filter(r=>r&&!del.has(r.id)).map(r=>{
+    const d=RES_DEFAULTS.find(x=>x.id===r.id), lg=_RES_LEGACY[r.id]||{};
+    const own=(r.content||'').trim();
+    return {id:r.id,title:r.title||(d&&d.title)||'Sans titre',cat:r.cat||(d&&d.cat)||lg.cat||'autre',ic:r.ic||(d&&d.ic)||lg.ic||'book',
+            content:own?r.content:(d?d.content:''),custom:!d&&!_RES_LEGACY[r.id]};
+  });
+  RES_DEFAULTS.forEach(d=>{ if(!del.has(d.id)&&!list.some(r=>r.id===d.id)) list.push({...d,custom:false}); });
+  const order=RES_CATS.map(c=>c.id);
+  return list.sort((a,b)=>(order.indexOf(a.cat)+1||99)-(order.indexOf(b.cat)+1||99));
+}
+function _resMins(t){ const w=String(t||'').split(/\s+/).filter(Boolean).length; return Math.max(1,Math.round(w/200)); }
+function _resCap(s){ const t=s.toLowerCase(); const i=t.search(/[a-zà-ÿ]/i); return i<0?t:t.slice(0,i)+t.charAt(i).toUpperCase()+t.slice(i+1); }
+function _resMd(text){
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  let h='',list=null,para=[];
+  const fp=()=>{ if(para.length){ h+=`<p>${inl(para.join(' '))}</p>`; para=[]; } };
+  const fl=()=>{ if(list){ h+=`<ul>${list.map(x=>`<li>${inl(x)}</li>`).join('')}</ul>`; list=null; } };
+  String(text||'').replace(/\r/g,'').split('\n').forEach(raw=>{
+    const l=raw.trim(); let m;
+    if(!l){ fp(); fl(); return; }
+    if((m=l.match(/^#{1,3}\s+(.*)/))){ fp(); fl(); h+=`<h3 id="rd-${_resSlug(m[1])}">${inl(m[1])}</h3>`; return; }
+    if((m=l.match(/^>\s?(.*)/))){ fp(); fl(); h+=`<div class="rd-key"><span class="rd-key-l">À retenir</span>${inl(m[1])}</div>`; return; }
+    if((m=l.match(/^(?:[-•*]|\d+[.)])\s+(.*)/))){ fp(); (list=list||[]).push(m[1]); return; }
+    const letters=l.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g,'');
+    if(letters.length>=3&&letters===letters.toUpperCase()&&l.length<50){ fp(); fl(); const t=_resCap(l); h+=`<h3 id="rd-${_resSlug(t)}">${inl(t)}</h3>`; return; }
+    fl(); para.push(l);
+  });
+  fp(); fl(); return h;
+}
+function _resTeaser(t){
+  const lines=String(t||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  const isHead=x=>/^#/.test(x)||(()=>{const L=x.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ]/g,'');return L.length>=3&&L===L.toUpperCase()&&x.length<50;})();
+  let first=lines.find(x=>!isHead(x)&&!/^[>\-•*]/.test(x))||lines.filter(x=>/^[-•*]/.test(x)).slice(0,2).map(x=>x.replace(/^[-•*]\s*/,'')).join(' · ')||'';
+  const c=first.replace(/\*\*/g,''); return c.length>92?c.slice(0,90).replace(/\s+\S*$/,'')+'…':c;
+}
+// ── Bibliothèque ──
+window._rlCat='all'; window._rlQ='';
+function _rlTile(r,i,isCoach,opts={}){
+  const cat=_resCatOf(r.cat), empty=!(r.content||'').trim();
+  const meta=empty?'Vide · à rédiger':`${_resMins(r.content)} min · ${cat.label}`;
+  return `<button type="button" class="rl-tile${empty?' rl-empty':''}" data-id="${_escT(r.id)}" style="--d:${Math.min(i,14)}" onclick="openResFiche('${_escT(r.id)}',null,this)">
+    <span class="rl-ic rl-c-${_escT(r.cat)}">${_icSvg(r.ic||cat.ic)}</span>
+    <span class="rl-t">${_escT(r.title)}</span>
+    <span class="rl-x">${_escT(_resTeaser(r.content))}</span>
+    <span class="rl-m">${meta}</span>
+    ${opts.isNew?'<span class="rl-new">Nouveau</span>':''}
+  </button>`;
+}
+function _rlFiltered(isCoach){
+  const q=normalizeExoName(window._rlQ||'');
+  return _resList().filter(r=>(isCoach||(r.content||'').trim()))
+    .filter(r=>window._rlCat==='all'||r.cat===window._rlCat)
+    .filter(r=>!q||normalizeExoName(r.title+' '+r.content).includes(q));
+}
+function _resLibraryHTML(isCoach){
+  const all=_resList().filter(r=>isCoach||(r.content||'').trim());
+  const cats=RES_CATS.filter(c=>all.some(r=>r.cat===c.id));
+  let h=`<div class="rl rl-anim" id="rl-${isCoach?'c':'u'}">`;
+  if(!isCoach&&currentClient){
+    const pins=((S.resPinned||{})[currentClient.id]||[]), seen=((S.resSeen||{})[currentClient.id]||{});
+    const pinned=pins.map(id=>all.find(r=>r.id===id)).filter(Boolean);
+    if(pinned.length) h+=`<div class="rl-sec">Pour toi, de la part de ton coach</div><div class="rl-grid rl-for">${pinned.map((r,i)=>_rlTile(r,i,false,{isNew:!seen[r.id]})).join('')}</div>`;
+  }
+  h+=`<div class="rl-bar"><div class="rl-search"><svg class="ei-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${_IC.search}"/></svg><input type="search" placeholder="Rechercher une fiche…" value="${_escT(window._rlQ||'')}" oninput="window._rlQ=this.value;_rlRefresh(${isCoach})" aria-label="Rechercher une fiche"></div>
+    <div class="rl-chips" role="tablist">${[{id:'all',label:'Tout'},...cats].map(c=>`<button type="button" role="tab" class="rl-chip${window._rlCat===c.id?' on':''}" aria-selected="${window._rlCat===c.id}" onclick="window._rlCat='${c.id}';_rlRefresh(${isCoach})">${_escT(c.label)}</button>`).join('')}</div></div>`;
+  h+=`<div class="rl-grid" id="rl-grid-${isCoach?'c':'u'}">${_rlGridInner(isCoach)}</div></div>`;
+  return h;
+}
+function _rlGridInner(isCoach){
+  const list=_rlFiltered(isCoach);
+  let g=list.map((r,i)=>_rlTile(r,i,isCoach)).join('');
+  if(!list.length) g=`<div class="rl-none">Aucune fiche ne correspond.</div>`;
+  if(isCoach) g+=`<button type="button" class="rl-tile rl-add" style="--d:${Math.min(list.length,14)}" onclick="openEditRes('__new')"><span class="rl-ic">${_icSvg('plus')}</span><span class="rl-t">Nouvelle fiche</span><span class="rl-m">Rédige ta propre fiche</span></button>`;
+  return g;
+}
+function _rlRefresh(isCoach){
+  const g=$('rl-grid-'+(isCoach?'c':'u')); if(g) g.innerHTML=_rlGridInner(isCoach);
+  document.querySelectorAll(`#rl-${isCoach?'c':'u'} .rl-chip`).forEach(b=>{ const on=b.textContent.trim()===(window._rlCat==='all'?'Tout':_resCatOf(window._rlCat).label); b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
+}
+// ── Lecture d'une fiche ──
+const _RM=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function _barbellSVG(){
+  const pl=(x,h,i)=>`<rect class="rd-pl" data-i="${i}" x="${x}" y="${14-h/2}" width="4.5" height="${h}" rx="1.2"/>`;
+  return `<svg class="rd-bb" viewBox="0 0 124 28" aria-hidden="true">
+    <line class="rd-bar-l" x1="4" y1="14" x2="120" y2="14"/>
+    <rect class="rd-col" x="34" y="10.5" width="3" height="7" rx="1"/><rect class="rd-col" x="87" y="10.5" width="3" height="7" rx="1"/>
+    ${pl(28,24,0)}${pl(22.5,20,1)}${pl(17,16,2)}${pl(11.5,12,3)}${pl(91.5,24,0)}${pl(97,20,1)}${pl(102.5,16,2)}${pl(108,12,3)}
+  </svg>`;
+}
+function openResFiche(id,anchor,fromEl){
+  const r=_resList().find(x=>x.id===id); if(!r) return;
+  const isCoach=document.getElementById('coach-app')?.classList.contains('active');
+  const cat=_resCatOf(r.cat);
+  let ov=$('rd-ov'); if(!ov){ ov=document.createElement('div'); ov.id='rd-ov'; ov.className='rd-ov'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); document.body.appendChild(ov); }
+  const empty=!(r.content||'').trim();
+  ov.setAttribute('aria-label',r.title);
+  ov.innerHTML=`<div class="rd-sheet">
+    <div class="rd-hd">
+      <button type="button" class="rd-back" onclick="closeResFiche()" aria-label="Fermer la fiche">${_icSvg('arrow')}</button>
+      <div class="rd-hd-t">${_escT(r.title)}</div>
+      <div class="rd-prog" title="Progression de lecture">${_barbellSVG()}</div>
+    </div>
+    <div class="rd-scroll" id="rd-scroll">
+      <article class="rd-art">
+        <div class="rd-cat"><span class="rl-ic rl-c-${_escT(r.cat)}">${_icSvg(r.ic||cat.ic)}</span>${_escT(cat.label)}${empty?'':` · ${_resMins(r.content)} min de lecture`}</div>
+        <h2 class="rd-title">${_escT(r.title)}</h2>
+        ${empty?`<p class="rd-emptytxt">Cette fiche est vide pour l'instant.</p>`:_resMd(r.content)}
+        <div class="rd-end" id="rd-end">${_icSvg('check')}<span>Fiche terminée, barre chargée !</span></div>
+        ${isCoach?`<div class="rd-actions">
+          <button class="btn btn-red btn-sm" onclick="closeResFiche(true);openEditRes('${_escT(r.id)}')">${_icSvg('pencil')} Modifier</button>
+          <button class="btn btn-ghost btn-sm" onclick="_resPinPanel('${_escT(r.id)}')">${_icSvg('pin')} Recommander à un coaché</button>
+          <button class="btn btn-ghost btn-sm" style="color:#ef4444" onclick="deleteResFiche('${_escT(r.id)}')">${_icSvg('trash')} Supprimer</button>
+          <div id="rd-pins"></div></div>`:''}
+      </article>
+    </div></div>`;
+  ov.classList.add('open'); document.documentElement.classList.add('rd-lock');
+  const sheet=ov.querySelector('.rd-sheet'), sc=$('rd-scroll');
+  // Ouverture depuis la tuile
+  ov._from=fromEl||null;
+  if(fromEl&&!_RM()&&sheet.animate){
+    const b=fromEl.getBoundingClientRect(), W=window.innerWidth, H=window.innerHeight;
+    sheet.animate([{clipPath:`inset(${b.top}px ${W-b.right}px ${H-b.bottom}px ${b.left}px round 16px)`},{clipPath:'inset(0px 0px 0px 0px round 0px)'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+    sc.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:420,delay:120,easing:'ease-out',fill:'backwards'});
+  }
+  _rdLastP=-1; sc.onscroll=_rdOnScroll; setTimeout(_rdOnScroll,450);
+  if(anchor){ setTimeout(()=>{ const t=[...sc.querySelectorAll('h3')].find(x=>x.id.startsWith('rd-'+anchor)); if(t){ sc.scrollTo({top:t.offsetTop-12,behavior:_RM()?'auto':'smooth'}); t.classList.add('rd-flash'); setTimeout(()=>t.classList.remove('rd-flash'),1800);} },_RM()?0:440); }
+  // Coaché : fiche vue
+  if(!isCoach&&currentClient){ S.resSeen=S.resSeen||{}; const m=S.resSeen[currentClient.id]=S.resSeen[currentClient.id]||{}; if(!m[r.id]){ m[r.id]=1; saveState(); } }
+  setTimeout(()=>ov.querySelector('.rd-back')?.focus(),50);
+}
+let _rdLastP=-1;
+function _rdOnScroll(){
+  const sc=$('rd-scroll'); if(!sc) return;
+  const max=sc.scrollHeight-sc.clientHeight; const p=max<=8?1:Math.min(1,sc.scrollTop/max);
+  const n=p>=0.985?4:Math.floor(p*4+0.0001);
+  if(n===_rdLastP) return; _rdLastP=n;
+  document.querySelectorAll('#rd-ov .rd-pl').forEach(e=>e.classList.toggle('on',+e.dataset.i<n));
+  const done=n>=4; $('rd-ov')?.classList.toggle('rd-done',done);
+}
+function closeResFiche(instant){
+  const ov=$('rd-ov'); if(!ov||!ov.classList.contains('open')) return;
+  const sheet=ov.querySelector('.rd-sheet'), from=ov._from;
+  const end=()=>{ ov.classList.remove('open','rd-done'); ov.innerHTML=''; document.documentElement.classList.remove('rd-lock'); if(from&&from.isConnected) try{from.focus();}catch(e){} };
+  if(!instant&&from&&from.isConnected&&!_RM()&&sheet.animate){
+    const b=from.getBoundingClientRect(), W=window.innerWidth, H=window.innerHeight;
+    const a=sheet.animate([{clipPath:'inset(0px 0px 0px 0px round 0px)'},{clipPath:`inset(${b.top}px ${W-b.right}px ${H-b.bottom}px ${b.left}px round 16px)`}],{duration:320,easing:'cubic-bezier(.4,0,.2,1)'});
+    a.onfinish=end;
+  } else end();
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('rd-ov')?.classList.contains('open')) closeResFiche(); });
+// ── Recommander une fiche à un coaché ──
+function _resPinPanel(id){
+  const box=$('rd-pins'); if(!box) return;
+  const P=S.resPinned||{};
+  box.innerHTML=`<div class="rd-pinbox"><div class="rd-pin-h">Afficher cette fiche en haut des ressources de :</div>${(S.clients||[]).map(c=>{const on=(P[c.id]||[]).includes(id);return `<label class="rd-pin-row"><input type="checkbox" ${on?'checked':''} onchange="toggleResPin(${c.id},'${_escT(id)}',this.checked)"><span>${_escT((c.prenom||'')+' '+(c.nom||''))}</span></label>`;}).join('')||'<div class="rl-none">Aucun coaché</div>'}</div>`;
+}
+function toggleResPin(cid,id,on){
+  S.resPinned=S.resPinned||{}; const a=new Set(S.resPinned[cid]||[]);
+  if(on){ a.add(id); if(S.resSeen&&S.resSeen[cid]) delete S.resSeen[cid][id]; } else a.delete(id);
+  S.resPinned[cid]=[...a]; saveState();
+  showToast(on?'Fiche recommandée : elle apparaît en haut de ses ressources':'Recommandation retirée');
+}
+function deleteResFiche(id){
+  confirm2('Supprimer cette fiche ?','Elle ne sera plus visible par tes coachés.',()=>{
+    S.resources=(S.resources||[]).filter(r=>r.id!==id);
+    if(RES_DEFAULTS.some(d=>d.id===id)||_RES_LEGACY[id]){ S.resDeleted=[...new Set([...(S.resDeleted||[]),id])]; }
+    Object.values(S.resPinned||{}).forEach(a=>{ const i=a.indexOf(id); if(i>=0) a.splice(i,1); });
+    saveState(); closeResFiche(true); renderResCoach(); showToast('Fiche supprimée');
+  });
+}
+// ── Éditeur ──
+function openEditRes(id){
+  const isNew=id==='__new';
+  const r=isNew?{id:'r'+Date.now(),title:'',cat:'entrainement',content:''}:_resList().find(x=>x.id===id); if(!r) return;
+  $('mr-id').value=r.id; $('mr-title').value=r.title||''; $('mr-cat').innerHTML=RES_CATS.map(c=>`<option value="${c.id}"${c.id===r.cat?' selected':''}>${_escT(c.label)}</option>`).join('');
+  $('mr-content').value=r.content||''; $('mr-sub').textContent=isNew?'Nouvelle fiche':'Modifier la fiche';
+  $('mr-prev').style.display='none'; $('mr-content').style.display=''; $('mr-prevbtn').textContent='Aperçu';
+  openModal('mod-res'); setTimeout(()=>$(isNew?'mr-title':'mr-content').focus(),50);
+}
+function resFmt(kind){
+  const ta=$('mr-content'); const s=ta.selectionStart, e=ta.selectionEnd, v=ta.value, sel=v.slice(s,e);
+  const lineStart=v.lastIndexOf('\n',s-1)+1;
+  let nv,ns,ne;
+  if(kind==='bold'){ const t=sel||'texte en gras'; nv=v.slice(0,s)+'**'+t+'**'+v.slice(e); ns=s+2; ne=ns+t.length; }
+  else { const pre=kind==='h'?'## ':kind==='li'?'- ':'> '; const before=v.slice(0,lineStart), rest=v.slice(lineStart);
+    if(sel&&sel.includes('\n')){ const block=v.slice(lineStart,e).split('\n').map(l=>l?pre+l.replace(/^(## |- |> )/,''):l).join('\n'); nv=before+block+v.slice(e); ns=lineStart; ne=lineStart+block.length; }
+    else { const line=rest.split('\n')[0]; const clean=line.replace(/^(## |- |> )/,''); const nl=pre+(clean||(kind==='h'?'Titre':kind==='li'?'Élément':'Conseil à retenir')); nv=before+nl+rest.slice(line.length); ns=lineStart+pre.length; ne=lineStart+nl.length; } }
+  ta.value=nv; ta.focus(); ta.setSelectionRange(ns,ne);
+}
+function resTogglePreview(){
+  const p=$('mr-prev'), ta=$('mr-content'), on=p.style.display==='none';
+  if(on){ p.innerHTML=`<div class="rd-art rd-art-prev"><h2 class="rd-title">${_escT($('mr-title').value||'Sans titre')}</h2>${_resMd(ta.value)}</div>`; p.style.display=''; ta.style.display='none'; $('mr-prevbtn').textContent='Modifier'; }
+  else { p.style.display='none'; ta.style.display=''; $('mr-prevbtn').textContent='Aperçu'; }
+}
+function saveRes(){
+  const id=$('mr-id').value, title=$('mr-title').value.trim(), cat=$('mr-cat').value, content=$('mr-content').value;
+  if(!title){ showToast('Donne un titre à la fiche'); return; }
+  S.resources=S.resources||[]; let r=S.resources.find(x=>x.id===id);
+  if(!r){ r={id}; S.resources.push(r); }
+  const d=RES_DEFAULTS.find(x=>x.id===id);
+  r.title=title; r.cat=cat; r.ic=r.ic||(d&&d.ic)||(_RES_LEGACY[id]||{}).ic||_resCatOf(cat).ic; r.content=content;
+  if(S.resDeleted) S.resDeleted=S.resDeleted.filter(x=>x!==id);
+  saveState(); closeModal('mod-res'); renderResCoach(); showToast('Fiche enregistrée',true);
+}
+// ── Petit « ? » discret dans la séance ──
+const _MT_HELP={'Tempo':'tempo','Superset':'superset','Bi-Set':'superset','Tri-Set':'superset','Drop Set':'drop-set','Rest-Pause':'rest-pause','Pyramidal':'pyramide','Cluster Set':'cluster','Circuit':'circuit','EMOM':'circuit','AMRAP':'circuit','Tabata':'circuit'};
+function _mtHelp(m){
+  if(!m) return ''; const k=_MT_HELP[m]||(String(m).startsWith('Superset')?'superset':null);
+  if(!k||!_resList().some(r=>r.id==='methodes')) return '';
+  return `<button type="button" class="mt-help" onclick="event.stopPropagation();openResFiche('methodes','${k}')" aria-label="Comment faire : ${_escT(m)}" title="Comment faire ?">?</button>`;
+}
+
 function toggleResContent(id){
   const full=document.getElementById('res-full-'+id);
   const prev=document.getElementById('res-prev-'+id);
@@ -6948,25 +7557,8 @@ function renderResCoach(){
     <div style="flex:1"><div style="font-weight:700;font-size:14px">Encyclopédie des exercices</div><div style="font-size:10px;color:var(--muted)">${EXERCISE_ENCYCLOPEDIA.length} exercices · Exécution, variantes, erreurs à éviter</div></div>
     <span style="color:var(--red);font-size:14px">→</span>
   </div>`;
-  // Text resources grid
-  h+=`<div class="res-grid">`;
-  S.resources.forEach(r=>{
-    const hasContent=r.content&&r.content.trim().length>0;
-    const preview=hasContent?r.content.slice(0,120)+(r.content.length>120?'...':''):'';
-    h+=`<div class="res-card">
-      <div class="res-card-hd">
-        <div class="res-card-icon-wrap"><span class="res-card-icon">${r.icon}</span><div class="res-card-title">${r.title}</div></div>
-        <button class="btn btn-ghost btn-xs" onclick="openEditRes('${r.id}')">✏️</button>
-      </div>
-      ${hasContent
-        ? `<div class="res-card-preview" id="res-prev-${r.id}">${preview}</div>
-           <div class="res-full-content" id="res-full-${r.id}">${r.content}</div>
-           <button class="res-toggle-btn" id="res-btn-${r.id}" onclick="toggleResContent('${r.id}')">Voir plus ▼</button>`
-        : `<div class="res-card-empty">Clique sur ✏️ pour ajouter du contenu.</div>`
-      }
-    </div>`;
-  });
-  h+=`</div>`;
+  // Bibliothèque de fiches
+  h+=_resLibraryHTML(true);
 
   // Recipes
   const cats=['🌅 Petit-déjeuner','🥗 Déjeuner','🍽️ Dîner','🍫 Snack','💪 Post-workout'];
@@ -6995,7 +7587,7 @@ function renderResCoach(){
       <div class="res-card-icon-wrap"><span class="res-card-icon">🎥</span><div class="res-card-title">Vidéos techniques (${sortedVids.length})</div></div>
       <button class="btn btn-ghost btn-xs" onclick="openAddVideo()">+ Vidéo</button>
     </div>`;
-  if(!sortedVids.length){h+=`<div class="res-card-empty" style="padding:14px 18px">Aucune vidéo. Colle un lien Google Drive.</div>`;}
+  if(!sortedVids.length){h+=`<div class="res-card-empty" style="padding:14px 18px">Aucune vidéo. Ajoute un lien (Reel Instagram, YouTube, Google Drive…).</div>`;}
   else{
     vidCats.forEach(cat=>{
       const catVids=sortedVids.filter(v=>(v.cat||'Général')===cat);
@@ -7028,8 +7620,6 @@ function filterRecipes(cat,btn){
   grid.innerHTML=(cat==='all'?S.recipes:S.recipes.filter(r=>r.category===cat)).map(r=>recipeCardHTML(r,true)).join('');
 }
 
-function openEditRes(id){const r=S.resources.find(x=>x.id===id);if(!r)return;$('mr-id').value=id;$('mr-sub').textContent=r.icon+' '+r.title;$('mr-content').value=r.content||'';openModal('mod-res');}
-function saveRes(){const id=$('mr-id').value;const r=S.resources.find(x=>x.id===id);if(!r)return;r.content=$('mr-content').value;saveState();closeModal('mod-res');renderResCoach();showToast('✅ Sauvegardé',true);}
 
 function recipeCardHTML(r,withActions=false){
   return `<div class="recipe-card" onclick="viewRecipe('${r.id}')">${r.photo?`<img class="rc-img" loading="lazy" src="${r.photo}" onerror="this.style.display='none';this.nextSibling.style.display='flex'">`:''}<div class="rc-ph" style="${r.photo?'display:none':''}">🍽️</div><div class="rc-body"><div class="rc-cat">${r.category}</div><div class="rc-name">${r.name}</div><div class="rc-macros">${r.calories?`<div class="rc-macro"><span>${r.calories}</span>kcal</div>`:''}${r.proteines?`<div class="rc-macro"><span>${r.proteines}g</span>prot</div>`:''}${r.glucides?`<div class="rc-macro"><span>${r.glucides}g</span>gluc</div>`:''}${r.lipides?`<div class="rc-macro"><span>${r.lipides}g</span>lip</div>`:''}</div>${withActions?`<div style="margin-top:8px;display:flex;gap:4px"><button class="btn btn-ghost btn-xs" onclick="event.stopPropagation();openEditRecipe('${r.id}')">✏️</button><button class="btn btn-danger btn-xs" onclick="event.stopPropagation();deleteRecipe('${r.id}')">🗑</button></div>`:''}</div></div>`;
@@ -9311,25 +9901,8 @@ function renderClientRes(){
     <span style="color:var(--red);font-size:14px">→</span>
   </div>`;
 
-  // Text resources grid
-  const filledRes=S.resources.filter(r=>r.content&&r.content.trim());
-  h+=`<div class="res-grid">`;
-  S.resources.forEach(r=>{
-    const hasContent=r.content&&r.content.trim().length>0;
-    const preview=hasContent?r.content.slice(0,120)+(r.content.length>120?'...':''):'';
-    h+=`<div class="res-card">
-      <div class="res-card-hd">
-        <div class="res-card-icon-wrap"><span class="res-card-icon">${r.icon}</span><div class="res-card-title">${r.title}</div></div>
-      </div>
-      ${hasContent
-        ? `<div class="res-card-preview" id="clres-prev-${r.id}">${preview}</div>
-           <div class="res-full-content" id="clres-full-${r.id}">${r.content}</div>
-           <button class="res-toggle-btn" id="clres-btn-${r.id}" onclick="toggleClRes('${r.id}')">Voir plus ▼</button>`
-        : `<div class="res-card-empty">Contenu à venir...</div>`
-      }
-    </div>`;
-  });
-  h+=`</div>`;
+  // Bibliothèque de fiches
+  h+=_resLibraryHTML(false);
 
   // Les recettes sont maintenant dans l'onglet Nutrition
   h+=`<div class="res-card" style="cursor:pointer;margin-bottom:14px" onclick="clDrawerGo('nutrition')"><div class="res-card-hd"><div class="res-card-icon-wrap"><span class="res-card-icon">🍽️</span><div class="res-card-title">Recettes : à retrouver dans Nutrition</div></div><span style="color:var(--red)">→</span></div></div>`;
