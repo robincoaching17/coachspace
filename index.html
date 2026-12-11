@@ -1237,12 +1237,7 @@ html.rd-lock,html.rd-lock body{overflow:hidden}
 .mt-help{font-family:Georgia,'Times New Roman',serif!important;font-style:italic;font-weight:700!important;font-size:12px!important}
 
 .gp-back[hidden],.gp-rack[hidden]{display:none!important}
-@media(min-width:900px){
-  .gp{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);column-gap:18px;align-items:start}
-  .gp-top{grid-column:1/-1}
-  .gp-stage{max-width:500px;margin:0}
-  .gp-rack{margin:0;max-width:none}
-}
+
 
 /* ════ Salle en vue isométrique ════ */
 .iso-stage{position:relative;max-width:760px;padding:0;overflow:hidden;background:radial-gradient(110% 80% at 50% 30%,#2b2d33 0%,#141518 70%);touch-action:none}
@@ -1278,7 +1273,24 @@ body.light-theme .iso-stage{background:radial-gradient(110% 80% at 50% 30%,#f4f4
 @keyframes isoZoneIn{0%{fill-opacity:0;stroke-opacity:0}}
 .rl-anim .iso-tag{animation:isoTagIn .45s ease both;animation-delay:1.1s}
 @keyframes isoTagIn{0%{opacity:0}}
-@media(min-width:900px){.gp{grid-template-columns:minmax(0,620px) minmax(0,1fr)}.iso-stage{max-width:620px}.iso-svg{height:460px}}
+@media(min-width:900px){.iso-stage{max-width:760px}.iso-svg{height:500px}}
+@media(max-width:600px){.iso-svg{height:clamp(400px,112vw,480px)}}
+/* Espace ouvert : la salle se floute, la fiche passe devant */
+.iso-svg,.iso-tags,.iso-ctrl{transition:filter .45s ease,opacity .45s ease}
+.iso-open .iso-svg,.iso-open .iso-tags{filter:blur(5px) brightness(.8)}
+.iso-open .iso-tags,.iso-open .iso-ctrl{opacity:0;pointer-events:none}
+.iso-sheet.gp-rack{position:absolute;inset:0;z-index:3;margin:0;max-width:none;padding:14px;border:0;border-radius:inherit;background:transparent;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+.iso-card{position:relative;width:min(100%,520px);max-height:100%;overflow:auto;padding:14px 12px 12px;border-radius:18px;background:rgba(18,19,23,.86);border:1.5px solid color-mix(in srgb,var(--zc) 55%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--zc) 14%,transparent),0 24px 50px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:isoCard .42s cubic-bezier(.25,1.3,.5,1) both}
+body.light-theme .iso-card{background:rgba(255,255,255,.9)}
+@keyframes isoCard{0%{opacity:0;transform:translateY(18px) scale(.94)}}
+.iso-card-h{display:flex;align-items:center;gap:9px;padding:0 2px 10px;margin-bottom:6px;border-bottom:1px solid var(--border)}
+.iso-card-h .iso-tx b{font-size:15px}.iso-card-h .iso-tx small{font-size:11px;display:block}
+.iso-x{margin-left:auto;width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--border);background:var(--s2);color:var(--text);font:800 15px inherit;cursor:pointer}
+.iso-x:hover{background:var(--red);color:#fff}
+.rk-shelf{position:relative;padding-top:6px}
+.iso-card .rk-bar{top:62px;left:8px;right:8px}
+@media(max-width:600px){.iso-sheet.gp-rack{padding:10px}.iso-card{padding:12px 8px 8px}.iso-card .rk-bar{top:58px}}
+@media(prefers-reduced-motion:reduce){.iso-card{animation:none}.iso-svg,.iso-tags{transition:none}}
 @media(prefers-reduced-motion:reduce){.rl-anim .iso-it,.rl-anim .iso-zf,.rl-anim .iso-tag,.iso-zf.iso-sel{animation:none!important}}
 </style>
   <!-- Firebase SDK -->
@@ -7832,9 +7844,9 @@ function _gymPlanHTML(isCoach){
         <g class="iso-items">${_isoScene()}</g>
       </svg>
       <div class="iso-tags">${shapes.map(s=>s.label).join('')}</div>
+      <div class="gp-rack iso-sheet" id="gp-rack-${k}" hidden onclick="if(event.target===this)gpCloseZone(${isCoach})"></div>
       <div class="iso-ctrl"><button type="button" onclick="isoZoom('${k}',1.35)" aria-label="Zoomer">+</button><button type="button" onclick="isoZoom('${k}',1/1.35)" aria-label="Dézoomer">−</button><button type="button" onclick="isoReset('${k}')" aria-label="Recentrer">${_icSvg('home')}</button></div>
     </div>
-    <div class="gp-rack" id="gp-rack-${k}" hidden></div>
   </div>`;
 }
 // ── Zoom / déplacement ──
@@ -7879,28 +7891,38 @@ function gpOpenZone(id,isCoach){
   window._gpZone=id; const z=ISO_ZONES[id];
   const pts=[[z.x,z.y,0],[z.x+z.w,z.y,0],[z.x+z.w,z.y+z.d,0],[z.x,z.y+z.d,0],[z.x,z.y,ISO_H*.7],[z.x+z.w,z.y+z.d,ISO_H*.7]].map(p=>_isoP(...p));
   let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1]))-30,y1=Math.max(...pts.map(p=>p[1]));
-  let w=x1-x0+60,h=y1-y0+40; const ar=ISO_VB0[2]/ISO_VB0[3]; if(w/h>ar) h=w/ar; else w=h*ar;
-  _gpAnimVB(svg,[(x0+x1)/2-w/2,(y0+y1)/2-h/2,w,h],700);
+  // léger rapprochement vers l'espace : la salle reste reconnaissable derrière le flou
+  const w=ISO_VB0[2]/1.5, h=ISO_VB0[3]/1.5;
+  // la salle entière reste derrière le flou, centrée
+  _gpAnimVB(svg,ISO_VB0,450);
   svg.parentNode.querySelectorAll('[data-z]').forEach(n=>{ n.classList.toggle('iso-sel',n.dataset.z===id); n.classList.toggle('iso-dim',n.dataset.z!==id); });
   svg.classList.add('iso-focus');
   $('gp-back-'+k).hidden=false; $('gp-hint-'+k).textContent=`${z.name} · ${_resCatOf(id).label}`;
   const zc=(GP_ZONES[id]||z).col;
   const list=_resList().filter(r=>r.cat===id&&(isCoach||(r.content||'').trim()));
   const pins=!isCoach&&currentClient?((S.resPinned||{})[currentClient.id]||[]):[], seen=!isCoach&&currentClient?((S.resSeen||{})[currentClient.id]||{}):{};
-  rack.innerHTML=`<div class="rk-bar"></div><div class="rk-row">${list.map((r,i)=>`<button type="button" class="rk-db${(r.content||'').trim()?'':' rk-empty'}" style="--i:${i}" onclick="gpPick(this,'${_escT(r.id)}')" aria-label="Ouvrir la fiche ${_escT(r.title)}">
+  rack.style.setProperty('--zc',zc);
+  rack.innerHTML=`<div class="iso-card" role="dialog" aria-label="${_escT(z.name)}">
+    <div class="iso-card-h"><span class="iso-dot"></span><div class="iso-tx"><b>${_escT(z.name)}</b><small>${_escT(_resCatOf(id).label)} · ${list.length} fiche${list.length>1?'s':''}</small></div>
+      <button type="button" class="iso-x" onclick="gpCloseZone(${isCoach})" aria-label="Revenir à la salle">✕</button></div>
+    <div class="rk-shelf"><div class="rk-bar"></div><div class="rk-row">${list.map((r,i)=>`<button type="button" class="rk-db${(r.content||'').trim()?'':' rk-empty'}" style="--i:${i}" onclick="gpPick(this,'${_escT(r.id)}')" aria-label="Ouvrir la fiche ${_escT(r.title)}">
       ${pins.includes(r.id)&&!seen[r.id]?'<span class="rl-new">Nouveau</span>':''}
       <span class="rk-w">${_dumbbellSVG(zc)}</span><span class="rk-t">${_escT(r.title)}</span><span class="rk-m">${(r.content||'').trim()?_resMins(r.content)+' min':'Vide'}</span></button>`).join('')||`<div class="rl-none">Aucune fiche dans cet espace pour l'instant.</div>`}
-    ${isCoach?`<button type="button" class="rk-db rk-add" style="--i:${list.length}" onclick="openEditRes('__new');setTimeout(()=>{const s=$('mr-cat');if(s)s.value='${id}'},60)"><span class="rk-w">${_icSvg('plus')}</span><span class="rk-t">Nouvelle fiche</span><span class="rk-m">dans cet espace</span></button>`:''}</div>`;
+    ${isCoach?`<button type="button" class="rk-db rk-add" style="--i:${list.length}" onclick="openEditRes('__new');setTimeout(()=>{const s=$('mr-cat');if(s)s.value='${id}'},60)"><span class="rk-w">${_icSvg('plus')}</span><span class="rk-t">Nouvelle fiche</span><span class="rk-m">dans cet espace</span></button>`:''}</div></div></div>`;
   rack.hidden=false; rack.classList.remove('rk-in'); void rack.offsetWidth; rack.classList.add('rk-in');
-  if(window.innerWidth<900) setTimeout(()=>rack.scrollIntoView({behavior:_RM()?'auto':'smooth',block:'nearest'}),420);
+  svg.parentNode.classList.add('iso-open');
+  const st=svg.parentNode.getBoundingClientRect(); if(st.top<60||st.bottom>window.innerHeight) svg.parentNode.scrollIntoView({behavior:_RM()?'auto':'smooth',block:'center'});
+  setTimeout(()=>{ const b=rack.querySelector('.rk-db'); if(b) b.focus({preventScroll:true}); },500);
 }
 function gpCloseZone(isCoach){
   const k=isCoach?'c':'u', svg=$('gp-svg-'+k); if(!svg) return;
   window._gpZone=null; _gpAnimVB(svg,ISO_VB0,600);
   svg.classList.remove('iso-focus'); svg.parentNode.querySelectorAll('[data-z]').forEach(n=>n.classList.remove('iso-sel','iso-dim'));
+  svg.parentNode.classList.remove('iso-open');
   const rack=$('gp-rack-'+k); rack.hidden=true; rack.innerHTML='';
   $('gp-back-'+k).hidden=true; $('gp-hint-'+k).textContent='Touche un espace de la salle';
 }
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||!window._gpZone) return; const ov=$('rd-ov'); if(ov&&ov.classList.contains('open')) return; ['c','u'].forEach(k=>{ const st=document.querySelector('#gp-'+k+' .iso-open'); if(st) gpCloseZone(k==='c'); }); });
 // branchement des gestes après chaque affichage
 new MutationObserver(()=>{ ['c','u'].forEach(k=>{ if($('gp-svg-'+k)) _isoBind(k); }); }).observe(document.documentElement,{childList:true,subtree:true});
 
