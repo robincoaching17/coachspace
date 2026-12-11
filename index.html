@@ -1175,6 +1175,74 @@ html.rd-lock,html.rd-lock body{overflow:hidden}
 .rpe-help{text-align:center;font-size:12px;color:var(--muted);margin:10px 0 2px}
 .rpe-help button{border:0;background:none;color:var(--red);font:700 12px inherit;text-decoration:underline;cursor:pointer;padding:4px}
 @media(prefers-reduced-motion:reduce){.rl-anim .rl-tile,.rd-pl.on,.rd-done .rd-bb,.rl-new{animation:none!important}.rl-tile,.rl-tile::after{transition:none}}
+
+/* ════ Plan de la salle ════ */
+.rl-view{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--s2);border:1px solid var(--border);align-self:flex-start}
+.rl-view button{min-height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:700 12.5px inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.rl-view button.on{background:var(--red);color:#fff}
+.gp{margin-bottom:18px}
+.gp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;margin-bottom:8px}
+.gp-hint{font-size:13px;font-weight:800;color:var(--muted)}
+.gp-back{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--s1);color:var(--text);font:700 12.5px inherit;cursor:pointer}
+.gp-back .ei-ic{transform:rotate(180deg)}
+.gp-stage{max-width:620px;margin:0 auto;border-radius:20px;background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.04),transparent),var(--s1);border:1px solid var(--border);padding:8px;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.gp-svg{width:100%;height:auto;display:block;aspect-ratio:400/440;font-family:inherit}
+.gp-wall{fill:none;stroke:var(--s3);stroke-width:5}
+.gp-door{stroke:var(--s1);stroke-width:8}
+.gp-z{cursor:pointer;outline:none}
+.gp-floor{fill:color-mix(in srgb,var(--zc) 10%,var(--bg));stroke:color-mix(in srgb,var(--zc) 45%,transparent);stroke-width:1.5;transition:fill .25s,stroke .25s,stroke-width .25s}
+.gp-deco{fill:none;stroke:color-mix(in srgb,var(--zc) 70%,var(--muted));stroke-width:2;stroke-linecap:round;opacity:.75;transition:opacity .25s}
+.gp-name{fill:var(--text);font-size:12.5px;font-weight:800;pointer-events:none}
+.gp-cat{fill:var(--zc);font-size:9.5px;font-weight:700;pointer-events:none}
+.gp-badge circle{fill:var(--zc)}
+.gp-badge text{fill:#111;font-size:10px;font-weight:800;text-anchor:middle;pointer-events:none}
+.gp-z:hover .gp-floor,.gp-z:focus-visible .gp-floor,.gp-sel .gp-floor{fill:color-mix(in srgb,var(--zc) 22%,var(--bg));stroke:var(--zc);stroke-width:2.5}
+.gp-z:hover .gp-deco,.gp-z:focus-visible .gp-deco{opacity:1}
+.gp-z{transition:opacity .4s}
+.gp-dim{opacity:.18}
+.gp-off{cursor:default;opacity:.4}
+/* Entrée : les espaces s'allument un par un */
+.rl-anim .gp-z{animation:gpIn .6s cubic-bezier(.3,1.3,.5,1) both}
+.rl-anim .gp-z:nth-of-type(1){animation-delay:.05s}.rl-anim .gp-z:nth-of-type(2){animation-delay:.13s}.rl-anim .gp-z:nth-of-type(3){animation-delay:.21s}
+.rl-anim .gp-z:nth-of-type(4){animation-delay:.29s}.rl-anim .gp-z:nth-of-type(5){animation-delay:.37s}.rl-anim .gp-z:nth-of-type(6){animation-delay:.45s}
+@keyframes gpIn{0%{opacity:0;transform:translateY(-10px)}100%{opacity:1;transform:none}}
+.gp-z{transform-box:fill-box;transform-origin:center}
+/* Rack d'haltères */
+.gp-rack{position:relative;max-width:620px;margin:14px auto 0;padding:18px 12px 12px;border-radius:18px;background:var(--s1);border:1px solid var(--border)}
+.rk-bar{position:absolute;left:18px;right:18px;top:62px;height:8px;border-radius:4px;background:linear-gradient(var(--s3),color-mix(in srgb,var(--s3) 60%,#000));box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.rk-row{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.rk-db{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 6px 10px;border:0;border-radius:14px;background:transparent;color:var(--text);cursor:pointer;font:inherit;text-align:center}
+.rk-db:hover,.rk-db:focus-visible{background:var(--s2);outline:none}
+.rk-w{display:flex;align-items:center;justify-content:center;height:50px;transition:transform .32s cubic-bezier(.3,1.5,.5,1),filter .32s}
+.db-svg{width:92px;height:40px;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}
+.db-h{fill:#9ca3af}.db-end{fill:#d1d5db}.db-p2{opacity:.75}
+.rk-db:hover .rk-w{transform:translateY(-4px)}
+.rk-t{font-size:12px;font-weight:800;line-height:1.25}
+.rk-m{font-size:10.5px;font-weight:700;color:var(--muted)}
+.rk-empty .rk-w{opacity:.45}
+.rk-add .rk-w{color:var(--red)}.rk-add .rk-w .ei-ic{width:28px;height:28px}
+.rk-lift .rk-w{transform:translateY(-26px) rotate(-14deg) scale(1.18);filter:drop-shadow(0 18px 10px rgba(0,0,0,.5))}
+.rk-db .rl-new{top:0;right:0}
+.rk-in .rk-db{animation:rkIn .5s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--i)*70ms + .25s)}
+.rk-in .rk-bar{animation:rkBar .45s ease-out both}
+@keyframes rkIn{0%{opacity:0;transform:translateY(-22px)}100%{opacity:1;transform:none}}
+@keyframes rkBar{0%{transform:scaleX(0)}100%{transform:none}}
+/* Barre de lecture plus visible */
+.rd-prog{width:150px}
+.rd-bb{height:34px}
+.rd-bar-l{stroke-width:3}
+@media(max-width:600px){.rd-prog{width:118px}.rk-row{grid-template-columns:repeat(3,minmax(0,1fr))}.db-svg{width:80px}.rk-bar{top:58px}}
+@media(prefers-reduced-motion:reduce){.rl-anim .gp-z,.rk-in .rk-db,.rk-in .rk-bar{animation:none!important}.rk-w,.gp-z,.gp-floor{transition:none!important}}
+/* « i » d'information à côté de la méthode */
+.mt-help{font-family:Georgia,'Times New Roman',serif!important;font-style:italic;font-weight:700!important;font-size:12px!important}
+
+.gp-back[hidden],.gp-rack[hidden]{display:none!important}
+@media(min-width:900px){
+  .gp{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);column-gap:18px;align-items:start}
+  .gp-top{grid-column:1/-1}
+  .gp-stage{max-width:500px;margin:0}
+  .gp-rack{margin:0;max-width:none}
+}
 </style>
   <!-- Firebase SDK -->
   <script type="module">
@@ -7377,20 +7445,25 @@ function _rlFiltered(isCoach){
   const q=normalizeExoName(window._rlQ||'');
   return _resList().filter(r=>(isCoach||(r.content||'').trim()))
     .filter(r=>window._rlCat==='all'||r.cat===window._rlCat)
-    .filter(r=>!q||normalizeExoName(r.title+' '+r.content).includes(q));
+    .filter(r=>{ if(!q) return true; const words=normalizeExoName(r.title+' '+r.content).split(/[^a-z0-9]+/); return q.split(/\s+/).filter(Boolean).every(t=>words.some(w=>w.startsWith(t))); });
 }
 function _resLibraryHTML(isCoach){
+  const k=isCoach?'c':'u';
   const all=_resList().filter(r=>isCoach||(r.content||'').trim());
   const cats=RES_CATS.filter(c=>all.some(r=>r.cat===c.id));
-  let h=`<div class="rl rl-anim" id="rl-${isCoach?'c':'u'}">`;
+  const listMode=window._gpList||!!(window._rlQ||'').trim();
+  let h=`<div class="rl rl-anim" id="rl-${k}">`;
   if(!isCoach&&currentClient){
     const pins=((S.resPinned||{})[currentClient.id]||[]), seen=((S.resSeen||{})[currentClient.id]||{});
     const pinned=pins.map(id=>all.find(r=>r.id===id)).filter(Boolean);
     if(pinned.length) h+=`<div class="rl-sec">Pour toi, de la part de ton coach</div><div class="rl-grid rl-for">${pinned.map((r,i)=>_rlTile(r,i,false,{isNew:!seen[r.id]})).join('')}</div>`;
   }
   h+=`<div class="rl-bar"><div class="rl-search"><svg class="ei-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${_IC.search}"/></svg><input type="search" placeholder="Rechercher une fiche…" value="${_escT(window._rlQ||'')}" oninput="window._rlQ=this.value;_rlRefresh(${isCoach})" aria-label="Rechercher une fiche"></div>
-    <div class="rl-chips" role="tablist">${[{id:'all',label:'Tout'},...cats].map(c=>`<button type="button" role="tab" class="rl-chip${window._rlCat===c.id?' on':''}" aria-selected="${window._rlCat===c.id}" onclick="window._rlCat='${c.id}';_rlRefresh(${isCoach})">${_escT(c.label)}</button>`).join('')}</div></div>`;
-  h+=`<div class="rl-grid" id="rl-grid-${isCoach?'c':'u'}">${_rlGridInner(isCoach)}</div></div>`;
+    <div class="rl-view" role="tablist" aria-label="Affichage"><button type="button" role="tab" class="${listMode?'':'on'}" aria-selected="${!listMode}" onclick="window._gpList=false;window._rlQ='';${isCoach?'renderResCoach()':'renderClientRes()'}">${_icSvg('home')} Plan de la salle</button><button type="button" role="tab" class="${listMode?'on':''}" aria-selected="${listMode}" onclick="window._gpList=true;${isCoach?'renderResCoach()':'renderClientRes()'}">${_icSvg('menu')} Liste</button></div></div>`;
+  h+=`<div id="rl-plan-${k}"${listMode?' hidden':''}>${_gymPlanHTML(isCoach)}</div>`;
+  h+=`<div id="rl-list-${k}"${listMode?'':' hidden'}><div class="rl-chips" role="tablist" style="margin-bottom:12px">${[{id:'all',label:'Tout'},...cats].map(c=>`<button type="button" role="tab" class="rl-chip${window._rlCat===c.id?' on':''}" aria-selected="${window._rlCat===c.id}" onclick="window._rlCat='${c.id}';_rlRefresh(${isCoach})">${_escT(c.label)}</button>`).join('')}</div>
+    <div class="rl-grid" id="rl-grid-${k}">${_rlGridInner(isCoach)}</div></div></div>`;
+  if(window._gpZone&&!listMode) setTimeout(()=>{ const sv=$('gp-svg-'+k); if(sv&&!sv.querySelector('.gp-sel')){ gpOpenZone(window._gpZone,isCoach); } },0);
   return h;
 }
 function _rlGridInner(isCoach){
@@ -7401,7 +7474,10 @@ function _rlGridInner(isCoach){
   return g;
 }
 function _rlRefresh(isCoach){
-  const g=$('rl-grid-'+(isCoach?'c':'u')); if(g) g.innerHTML=_rlGridInner(isCoach);
+  const k=isCoach?'c':'u', listMode=window._gpList||!!(window._rlQ||'').trim();
+  const pl=$('rl-plan-'+k), li=$('rl-list-'+k); if(pl) pl.hidden=listMode; if(li) li.hidden=!listMode;
+  document.querySelectorAll(`#rl-${k} .rl-view button`).forEach((b,i)=>{ const on=(i===1)===listMode; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
+  const g=$('rl-grid-'+k); if(g) g.innerHTML=_rlGridInner(isCoach);
   document.querySelectorAll(`#rl-${isCoach?'c':'u'} .rl-chip`).forEach(b=>{ const on=b.textContent.trim()===(window._rlCat==='all'?'Tout':_resCatOf(window._rlCat).label); b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
 }
 // ── Lecture d'une fiche ──
@@ -7534,8 +7610,129 @@ const _MT_HELP={'Tempo':'tempo','Superset':'superset','Bi-Set':'superset','Tri-S
 function _mtHelp(m){
   if(!m) return ''; const k=_MT_HELP[m]||(String(m).startsWith('Superset')?'superset':null);
   if(!k||!_resList().some(r=>r.id==='methodes')) return '';
-  return `<button type="button" class="mt-help" onclick="event.stopPropagation();openResFiche('methodes','${k}')" aria-label="Comment faire : ${_escT(m)}" title="Comment faire ?">?</button>`;
+  return `<button type="button" class="mt-help" onclick="event.stopPropagation();openResFiche('methodes','${k}')" aria-label="Comment faire : ${_escT(m)}" title="Comment faire ?">i</button>`;
 }
+
+
+// ════════════════════════════════════════════
+// RESSOURCES : plan de la salle + rack d'haltères
+// ════════════════════════════════════════════
+const GP_VB=[0,0,400,440];
+const GP_ZONES={
+  entrainement:{x:20,y:20,w:225,h:200,name:'Plateau muscu',col:'#ef5350'},
+  nutrition:{x:260,y:20,w:120,h:95,name:'Bar à shakes',col:'#22c55e'},
+  recuperation:{x:260,y:130,w:120,h:120,name:'Espace récup',col:'#818cf8'},
+  mental:{x:20,y:235,w:130,h:120,name:'Studio',col:'#f59e0b'},
+  suivi:{x:165,y:265,w:215,h:90,name:'Coin pesée',col:'#38bdf8'},
+  appli:{x:20,y:370,w:360,h:52,name:'Accueil',col:'#cbd5e1'}
+};
+// Décor de chaque espace (vue de dessus, traits simples)
+function _gpDecor(id,z){
+  const L=(x1,y1,x2,y2,w=2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w}"/>`;
+  const R=(x,y,w,h,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}"/>`;
+  const C=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`;
+  const x=z.x,y=z.y; let d='';
+  if(id==='entrainement'){
+    // 2 racks à squat, 2 bancs, rack d'haltères
+    [[x+22,y+46],[x+22,y+118]].forEach(([a,b])=>{ d+=R(a,b,54,34,2)+L(a-8,b+17,a+62,b+17,3)+R(a-12,b+10,5,14,1)+R(a+61,b+10,5,14,1); });
+    [[x+110,y+52],[x+110,y+122]].forEach(([a,b])=>{ d+=R(a,b,16,40,5)+L(a-10,b+6,a+26,b+6,2.5); });
+    d+=R(x+152,y+40,16,140,3); for(let i=0;i<7;i++){ const yy=y+52+i*18; d+=L(x+156,yy,x+164,yy,4); }
+    d+=R(x+186,y+44,26,52,4)+R(x+186,y+118,26,52,4);
+  } else if(id==='nutrition'){
+    d+=R(x+12,y+40,96,18,4); [x+24,x+46,x+68,x+90].forEach(a=>d+=C(a,y+72,6));
+    d+=R(x+20,y+44,10,10,2)+R(x+86,y+43,8,12,3);
+  } else if(id==='recuperation'){
+    [0,1,2].forEach(i=>{ d+=R(x+12+i*36,y+36,26,64,5); d+=L(x+18+i*36,y+46,x+32+i*36,y+46,1.5)+L(x+18+i*36,y+90,x+32+i*36,y+90,1.5); });
+    d+=R(x+16,y+106,34,9,4)+R(x+64,y+106,34,9,4);
+  } else if(id==='mental'){
+    d+=C(x+65,y+74,30)+C(x+65,y+74,16)+L(x+12,y+36,x+118,y+36,3);
+  } else if(id==='suivi'){
+    d+=R(x+18,y+38,30,30,6)+C(x+33,y+53,8)+R(x+70,y+36,80,34,4)+R(x+90,y+76,22,8,3)+R(x+166,y+34,30,40,3)+L(x+172,y+46,x+190,y+46,1.5)+L(x+172,y+56,x+190,y+56,1.5);
+  } else if(id==='appli'){
+    d+=R(x+170,y+14,90,22,5)+R(x+276,y+12,14,26,3)+L(x+318,y+52,x+318,y+34,2)+L(x+346,y+52,x+346,y+34,2);
+  }
+  return d;
+}
+window._gpZone=null; window._gpList=false;
+function _gpCount(isCoach){ const m={}; _resList().filter(r=>isCoach||(r.content||'').trim()).forEach(r=>{ m[r.cat]=(m[r.cat]||0)+1; }); return m; }
+function _gymPlanHTML(isCoach){
+  const cnt=_gpCount(isCoach);
+  const zones=Object.entries(GP_ZONES).map(([id,z])=>{
+    const n=cnt[id]||0, cat=_resCatOf(id), off=!n&&!isCoach;
+    return `<g class="gp-z${off?' gp-off':''}" data-z="${id}" tabindex="${off?-1:0}" role="button" aria-label="${_escT(z.name)} : ${_escT(cat.label)}, ${n} fiche${n>1?'s':''}" style="--zc:${z.col}" onclick="${off?'':`gpOpenZone('${id}',${isCoach})`}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.onclick()}">
+      <rect class="gp-floor" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="10"/>
+      <g class="gp-deco">${_gpDecor(id,z)}</g>
+      <text class="gp-name" x="${z.x+10}" y="${z.y+18}">${_escT(z.name)}</text>
+      <text class="gp-cat" x="${z.x+10}" y="${z.y+31}">${_escT(cat.label)}</text>
+      ${n?`<g class="gp-badge"><circle cx="${z.x+z.w-14}" cy="${z.y+14}" r="9"/><text x="${z.x+z.w-14}" y="${z.y+17.5}">${n}</text></g>`:''}
+    </g>`;
+  }).join('');
+  return `<div class="gp" id="gp-${isCoach?'c':'u'}">
+    <div class="gp-top"><div class="gp-hint" id="gp-hint-${isCoach?'c':'u'}">Choisis un espace de la salle</div>
+      <button type="button" class="gp-back" id="gp-back-${isCoach?'c':'u'}" onclick="gpCloseZone(${isCoach})" hidden>${_icSvg('arrow')} Plan de la salle</button></div>
+    <div class="gp-stage"><svg class="gp-svg" id="gp-svg-${isCoach?'c':'u'}" viewBox="${GP_VB.join(' ')}" role="group" aria-label="Plan de la salle">
+      <rect class="gp-wall" x="6" y="6" width="388" height="428" rx="16"/>
+      <path class="gp-door" d="M170 434 h60"/>
+      ${zones}
+    </svg></div>
+    <div class="gp-rack" id="gp-rack-${isCoach?'c':'u'}" hidden></div>
+  </div>`;
+}
+function _gpEase(t){ return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2; }
+function _gpAnimVB(svg,to,ms){
+  const from=svg.getAttribute('viewBox').split(/\s+/).map(Number);
+  if(_RM()||!ms){ svg.setAttribute('viewBox',to.join(' ')); return; }
+  const t0=performance.now();
+  const step=now=>{ const k=Math.min(1,(now-t0)/ms), e=_gpEase(k);
+    svg.setAttribute('viewBox',from.map((v,i)=>(v+(to[i]-v)*e).toFixed(2)).join(' '));
+    if(k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function _dumbbellSVG(col){
+  return `<svg class="db-svg" viewBox="0 0 96 40" aria-hidden="true">
+    <rect class="db-h" x="26" y="17" width="44" height="6" rx="3"/>
+    <rect class="db-p" x="10" y="4" width="10" height="32" rx="3" style="fill:${col}"/><rect class="db-p2" x="19" y="8" width="7" height="24" rx="2.5" style="fill:${col}"/>
+    <rect class="db-p" x="76" y="4" width="10" height="32" rx="3" style="fill:${col}"/><rect class="db-p2" x="70" y="8" width="7" height="24" rx="2.5" style="fill:${col}"/>
+    <rect class="db-end" x="6" y="15" width="5" height="10" rx="2"/><rect class="db-end" x="85" y="15" width="5" height="10" rx="2"/>
+  </svg>`;
+}
+function gpOpenZone(id,isCoach){
+  const k=isCoach?'c':'u', svg=$('gp-svg-'+k), rack=$('gp-rack-'+k); if(!svg||!rack) return;
+  window._gpZone=id;
+  const z=GP_ZONES[id], pad=14;
+  // garde les proportions du plan pour un zoom propre
+  let w=z.w+pad*2, h=z.h+pad*2; const ar=GP_VB[2]/GP_VB[3]; if(w/h>ar) h=w/ar; else w=h*ar;
+  const cx=z.x+z.w/2, cy=z.y+z.h/2;
+  _gpAnimVB(svg,[cx-w/2,cy-h/2,w,h],650);
+  svg.querySelectorAll('.gp-z').forEach(g=>g.classList.toggle('gp-dim',g.dataset.z!==id));
+  svg.querySelector(`.gp-z[data-z="${id}"]`)?.classList.add('gp-sel');
+  $('gp-back-'+k).hidden=false; $('gp-hint-'+k).textContent=`${z.name} · ${_resCatOf(id).label}`;
+  const list=_resList().filter(r=>r.cat===id&&(isCoach||(r.content||'').trim()));
+  const pins=!isCoach&&currentClient?((S.resPinned||{})[currentClient.id]||[]):[], seen=!isCoach&&currentClient?((S.resSeen||{})[currentClient.id]||{}):{};
+  rack.innerHTML=`<div class="rk-bar"></div><div class="rk-row">${list.map((r,i)=>`<button type="button" class="rk-db${(r.content||'').trim()?'':' rk-empty'}" style="--i:${i}" onclick="gpPick(this,'${_escT(r.id)}')" aria-label="Ouvrir la fiche ${_escT(r.title)}">
+      ${pins.includes(r.id)&&!seen[r.id]?'<span class="rl-new">Nouveau</span>':''}
+      <span class="rk-w">${_dumbbellSVG(z.col)}</span>
+      <span class="rk-t">${_escT(r.title)}</span>
+      <span class="rk-m">${(r.content||'').trim()?_resMins(r.content)+' min':'Vide'}</span>
+    </button>`).join('')||`<div class="rl-none">Aucune fiche dans cet espace pour l'instant.</div>`}
+    ${isCoach?`<button type="button" class="rk-db rk-add" style="--i:${list.length}" onclick="openEditRes('__new');setTimeout(()=>{const s=$('mr-cat');if(s)s.value='${id}'},60)"><span class="rk-w">${_icSvg('plus')}</span><span class="rk-t">Nouvelle fiche</span><span class="rk-m">dans cet espace</span></button>`:''}</div>`;
+  rack.hidden=false; rack.classList.remove('rk-in'); void rack.offsetWidth; rack.classList.add('rk-in');
+  if(window.innerWidth<700) setTimeout(()=>rack.scrollIntoView({behavior:_RM()?'auto':'smooth',block:'nearest'}),380);
+}
+function gpCloseZone(isCoach){
+  const k=isCoach?'c':'u', svg=$('gp-svg-'+k); if(!svg) return;
+  window._gpZone=null;
+  _gpAnimVB(svg,GP_VB,550);
+  svg.querySelectorAll('.gp-z').forEach(g=>g.classList.remove('gp-dim','gp-sel'));
+  const rack=$('gp-rack-'+k); rack.hidden=true; rack.innerHTML='';
+  $('gp-back-'+k).hidden=true; $('gp-hint-'+k).textContent='Choisis un espace de la salle';
+}
+function gpPick(el,id){
+  if(_RM()){ openResFiche(id,null,el); return; }
+  el.classList.add('rk-lift');
+  setTimeout(()=>{ openResFiche(id,null,el); setTimeout(()=>el.classList.remove('rk-lift'),500); },330);
+}
+function gpToggleList(isCoach){ window._gpList=!window._gpList; isCoach?renderResCoach():renderClientRes(); }
 
 function toggleResContent(id){
   const full=document.getElementById('res-full-'+id);
