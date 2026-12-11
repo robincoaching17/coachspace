@@ -1082,7 +1082,7 @@ a.contact-link:hover{text-decoration:underline;}
   <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-    import { getFirestore, doc, getDoc, setDoc, onSnapshot, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot, deleteDoc, runTransaction } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
     const firebaseConfig = {
       apiKey: "AIzaSyA9vzaAzBrfjIV6YPR49Ue0lUX8jXaXS2k",
@@ -1104,6 +1104,7 @@ a.contact-link:hover{text-decoration:underline;}
     window._fbDocRef = doc;
     window._fbDeleteDoc = deleteDoc;
     window._fbOnSnapshot = onSnapshot;
+    window._fbRunTx = runTransaction;
 
     window._fbReady = getDoc(DATA_REF).then(snap => {
       if (snap.exists()) {
@@ -2328,7 +2329,26 @@ function saveState(){
       const badge = document.getElementById('sync-badge');
     if(badge){badge.textContent='⏳ Sync...';badge.className='sync-badge syncing';}
     const _sentAt=Date.now();
-    window._fbSetDoc(window._fbDoc, {state: JSON.stringify(S), updatedAt: _sentAt})
+    let _p;
+    if(window._fbRunTx && window._fbDb){
+      // Lecture + fusion + écriture en une seule opération : rien n'est écrasé
+      _p=window._fbRunTx(window._fbDb, async tx=>{
+        const snap=await tx.get(window._fbDoc);
+        let R=null; if(snap.exists()){ const d=snap.data(); try{ R=d.state?JSON.parse(d.state):null; }catch(e){} }
+        const base=_baseGet();
+        const merged=(R&&base)?_merge3(base,S,R):S;
+        const str=JSON.stringify(merged);
+        tx.set(window._fbDoc,{state:str,updatedAt:_sentAt});
+        return {merged,str};
+      }).then(({merged,str})=>{
+        _baseSet(str);
+        if(merged!==S && _J(merged)!==_J(S)){ _replaceState(merged); try{localStorage.setItem('cs_v5',str);}catch(e){} _refreshAfterSync(); }
+      });
+    } else {
+      const _str=JSON.stringify(S);
+      _p=window._fbSetDoc(window._fbDoc, {state:_str, updatedAt:_sentAt}).then(()=>_baseSet(_str));
+    }
+    _p
         .then(()=>{
           console.log('☁️ Synced to Firebase');
           _pendClear(_sentAt); _syncFailed=false; window._syncRetry=0;
@@ -2346,22 +2366,93 @@ function saveState(){
   }, 1500);
 }
 
+
+// ════════════════════════════════════════════
+// SYNCHRO SANS ÉCRASEMENT : fusion à 3 voies
+// base = dernier état connu du serveur, local = cet appareil, remote = serveur maintenant.
+// Chaque appareil n'envoie que ses propres changements fusionnés avec ceux des autres.
+// ════════════════════════════════════════════
+const _J=v=>v===undefined?'\u0000u':JSON.stringify(v);
+const _isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const _hasIds=a=>Array.isArray(a)&&a.length>0&&a.every(x=>_isObj(x)&&x.id!=null);
+function _merge3(b,l,r){
+  const sl=_J(l),sr=_J(r); if(sl===sr) return l;
+  const sb=_J(b); if(sl===sb) return r; if(sr===sb) return l;
+  if(_isObj(l)&&_isObj(r)){
+    const bb=_isObj(b)?b:{}, out={};
+    new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{
+      const v=_merge3(bb[k],l[k],r[k]); if(v!==undefined) out[k]=v;
+    });
+    return out;
+  }
+  if(Array.isArray(l)&&Array.isArray(r)){
+    const bArr=Array.isArray(b)?b:[];
+    if((_hasIds(l)||!l.length)&&(_hasIds(r)||!r.length)&&(_hasIds(bArr)||!bArr.length)&&(l.length||r.length)){
+      const B=new Map(bArr.map(x=>[String(x.id),x])),L=new Map(l.map(x=>[String(x.id),x])),R=new Map(r.map(x=>[String(x.id),x]));
+      const order=[...l.map(x=>String(x.id)),...r.map(x=>String(x.id)).filter(id=>!L.has(id))];
+      const out=[];
+      order.forEach(id=>{
+        const inB=B.has(id),inL=L.has(id),inR=R.has(id);
+        if(inL&&inR) out.push(_merge3(B.get(id),L.get(id),R.get(id)));
+        else if(inL){ if(!inB||_J(L.get(id))!==_J(B.get(id))) out.push(L.get(id)); }   // supprimé ailleurs : gardé seulement si modifié ici
+        else if(inR){ if(!inB||_J(R.get(id))!==_J(B.get(id))) out.push(R.get(id)); }   // supprimé ici : gardé seulement si modifié ailleurs
+      });
+      return out;
+    }
+    // Listes sans identifiant : on garde les ajouts des deux côtés et les suppressions des deux côtés
+    const bS=new Set(bArr.map(_J)), lS=new Set(l.map(_J)), rS=new Set(r.map(_J));
+    const out=l.filter(x=>{ const k=_J(x); return !(bS.has(k)&&!rS.has(k)); });
+    r.forEach(x=>{ const k=_J(x); if(!bS.has(k)&&!lS.has(k)) out.push(x); });
+    return out;
+  }
+  return l; // même valeur modifiée des deux côtés : cet appareil l'emporte
+}
+let _syncBase=null;
+try{ _syncBase=localStorage.getItem('cs_base'); }catch(e){}
+function _baseSet(str){ _syncBase=str; try{ localStorage.setItem('cs_base',str); }catch(e){} }
+function _baseGet(){ try{ return _syncBase?JSON.parse(_syncBase):null; }catch(e){ return null; } }
+function _replaceState(nx){
+  Object.keys(S).forEach(k=>{ if(!(k in nx)) delete S[k]; });
+  Object.assign(S,nx);
+  try{ if(currentClient){ const c=(S.clients||[]).find(x=>x.id===currentClient.id); if(c) currentClient=c; } }catch(e){}
+}
+function _refreshAfterSync(){
+  if(document.querySelector('.modal-overlay.active')) return;
+  const co=document.getElementById('coach-app')?.classList.contains('active'), cl=document.getElementById('client-app')?.classList.contains('active');
+  if(co){ try{renderStats();renderDashboard();}catch(e){} }
+  if(cl){ try{renderClientProg();}catch(e){} }
+  if(co && $('tp-planning')?.classList.contains('active')){ try{renderPlanning();}catch(e){} }
+  if(cl && $('clp-booking')?.classList.contains('active')){ try{renderClientBooking();}catch(e){} }
+}
+
 // Apply remote state when another device saves
 window._applyRemoteState = function(remoteState){
   const wasCoachLoggedIn = document.getElementById('coach-app')?.classList.contains('active');
   const wasClientLoggedIn = document.getElementById('client-app')?.classList.contains('active');
-  // Only sync if not currently editing (no modal open)
-  if(document.querySelector('.modal-overlay.active')) return;
-  Object.assign(S, remoteState);
+  // Fenêtre ouverte : on applique dès qu'elle se ferme (rien n'est perdu)
+  if(document.querySelector('.modal-overlay.active')){ window._pendingRemote=remoteState; return; }
+  window._pendingRemote=null;
+  const rStr=JSON.stringify(remoteState);
+  const base=_baseGet();
+  let localChanges=false;
+  if(base){
+    const merged=_merge3(base,S,remoteState);
+    localChanges=_J(merged)!==rStr;
+    _replaceState(merged);
+  } else {
+    _replaceState(Object.assign({},S,remoteState));
+  }
+  _baseSet(rStr);
   const _merged=_pendMerge();
   localStorage.setItem('cs_v5', JSON.stringify(S));
-  if(_merged) saveState();
+  if(_merged||localChanges) saveState();
   if(wasCoachLoggedIn){ try{renderStats();renderDashboard();}catch(e){} }
   if(wasClientLoggedIn){ try{renderClientProg();}catch(e){} }
   if(wasCoachLoggedIn && $('tp-planning')?.classList.contains('active')){ try{renderPlanning();}catch(e){} }
   if(wasClientLoggedIn && $('clp-booking')?.classList.contains('active')){ try{renderClientBooking();}catch(e){} }
 };
 window._fbSyncEnabled = true;
+setInterval(()=>{ if(window._pendingRemote && !document.querySelector('.modal-overlay.active')) window._applyRemoteState(window._pendingRemote); },1500);
 
 
 // ════════════════════════════════════════════
