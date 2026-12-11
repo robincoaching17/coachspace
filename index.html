@@ -1243,6 +1243,43 @@ html.rd-lock,html.rd-lock body{overflow:hidden}
   .gp-stage{max-width:500px;margin:0}
   .gp-rack{margin:0;max-width:none}
 }
+
+/* ════ Salle en vue isométrique ════ */
+.iso-stage{position:relative;max-width:760px;padding:0;overflow:hidden;background:radial-gradient(110% 80% at 50% 30%,#2b2d33 0%,#141518 70%);touch-action:none}
+body.light-theme .iso-stage{background:radial-gradient(110% 80% at 50% 30%,#f4f4f6 0%,#dcdde2 75%)}
+.iso-svg{aspect-ratio:auto;width:100%;height:clamp(320px,62vw,520px);cursor:grab;user-select:none;-webkit-user-select:none}
+.iso-svg.iso-drag{cursor:grabbing}
+.iso-floor{fill:#cbb89c}
+.iso-plank{fill:none;stroke:rgba(120,90,60,.22);stroke-width:.8}
+.iso-zf{fill:var(--zc);fill-opacity:.16;stroke:var(--zc);stroke-opacity:.55;stroke-width:1.5;stroke-dasharray:6 5;cursor:pointer;transition:fill-opacity .3s,stroke-opacity .3s,stroke-width .3s}
+.iso-zf.iso-hot,.iso-zf.iso-sel{fill-opacity:.55;stroke-opacity:1;stroke-width:3;stroke-dasharray:none}
+.iso-zf.iso-sel{animation:isoPulse 1.6s ease-in-out infinite}
+@keyframes isoPulse{50%{fill-opacity:.35}}
+.iso-focus .iso-zf.iso-dim{fill-opacity:.05;stroke-opacity:.15}
+.iso-items{pointer-events:none}
+.iso-tags{position:absolute;inset:0;pointer-events:none}
+.iso-tag{position:absolute;left:0;top:0;pointer-events:auto;display:flex;align-items:center;gap:7px;padding:6px 11px 6px 8px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--zc) 70%,transparent);background:rgba(16,17,20,.88);color:#fff;font:inherit;cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.45);transition:opacity .3s,background .2s,box-shadow .2s;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.iso-tag::after{content:'';position:absolute;left:50%;bottom:-7px;width:2px;height:7px;margin-left:-1px;background:color-mix(in srgb,var(--zc) 80%,transparent)}
+.iso-tag:hover,.iso-tag:focus-visible,.iso-tag.iso-sel{background:color-mix(in srgb,var(--zc) 35%,#111);box-shadow:0 0 0 3px color-mix(in srgb,var(--zc) 35%,transparent),0 8px 20px rgba(0,0,0,.5);outline:none}
+.iso-dot{width:10px;height:10px;border-radius:50%;background:var(--zc);box-shadow:0 0 8px var(--zc);flex:none}
+.iso-tx{display:flex;flex-direction:column;line-height:1.15;text-align:left}
+.iso-tx b{font-size:12.5px;font-weight:800}
+.iso-tx small{font-size:10px;font-weight:700;opacity:.75}
+.iso-tag.iso-dim{opacity:.25}
+.iso-tag.iso-off{opacity:.45;cursor:default}
+@media(max-width:600px){.iso-tag{padding:5px 9px 5px 7px}.iso-tx b{font-size:11px}.iso-tx small{display:none}.iso-dot{width:8px;height:8px}}
+.iso-ctrl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.iso-ctrl button{width:38px;height:38px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(16,17,20,.85);color:#fff;font:800 18px inherit;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.iso-ctrl button:hover{background:var(--red)}
+/* La salle se monte à l'ouverture : le matériel tombe en place */
+.rl-anim .iso-it{animation:isoDrop .55s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--k)*28ms + .15s)}
+@keyframes isoDrop{0%{opacity:0;transform:translateY(-26px)}100%{opacity:1;transform:none}}
+.rl-anim .iso-zf{animation:isoZoneIn .8s ease both;animation-delay:.9s}
+@keyframes isoZoneIn{0%{fill-opacity:0;stroke-opacity:0}}
+.rl-anim .iso-tag{animation:isoTagIn .45s ease both;animation-delay:1.1s}
+@keyframes isoTagIn{0%{opacity:0}}
+@media(min-width:900px){.gp{grid-template-columns:minmax(0,620px) minmax(0,1fr)}.iso-stage{max-width:620px}.iso-svg{height:460px}}
+@media(prefers-reduced-motion:reduce){.rl-anim .iso-it,.rl-anim .iso-zf,.rl-anim .iso-tag,.iso-zf.iso-sel{animation:none!important}}
 </style>
   <!-- Firebase SDK -->
   <script type="module">
@@ -7655,29 +7692,6 @@ function _gpDecor(id,z){
 }
 window._gpZone=null; window._gpList=false;
 function _gpCount(isCoach){ const m={}; _resList().filter(r=>isCoach||(r.content||'').trim()).forEach(r=>{ m[r.cat]=(m[r.cat]||0)+1; }); return m; }
-function _gymPlanHTML(isCoach){
-  const cnt=_gpCount(isCoach);
-  const zones=Object.entries(GP_ZONES).map(([id,z])=>{
-    const n=cnt[id]||0, cat=_resCatOf(id), off=!n&&!isCoach;
-    return `<g class="gp-z${off?' gp-off':''}" data-z="${id}" tabindex="${off?-1:0}" role="button" aria-label="${_escT(z.name)} : ${_escT(cat.label)}, ${n} fiche${n>1?'s':''}" style="--zc:${z.col}" onclick="${off?'':`gpOpenZone('${id}',${isCoach})`}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.onclick()}">
-      <rect class="gp-floor" x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="10"/>
-      <g class="gp-deco">${_gpDecor(id,z)}</g>
-      <text class="gp-name" x="${z.x+10}" y="${z.y+18}">${_escT(z.name)}</text>
-      <text class="gp-cat" x="${z.x+10}" y="${z.y+31}">${_escT(cat.label)}</text>
-      ${n?`<g class="gp-badge"><circle cx="${z.x+z.w-14}" cy="${z.y+14}" r="9"/><text x="${z.x+z.w-14}" y="${z.y+17.5}">${n}</text></g>`:''}
-    </g>`;
-  }).join('');
-  return `<div class="gp" id="gp-${isCoach?'c':'u'}">
-    <div class="gp-top"><div class="gp-hint" id="gp-hint-${isCoach?'c':'u'}">Choisis un espace de la salle</div>
-      <button type="button" class="gp-back" id="gp-back-${isCoach?'c':'u'}" onclick="gpCloseZone(${isCoach})" hidden>${_icSvg('arrow')} Plan de la salle</button></div>
-    <div class="gp-stage"><svg class="gp-svg" id="gp-svg-${isCoach?'c':'u'}" viewBox="${GP_VB.join(' ')}" role="group" aria-label="Plan de la salle">
-      <rect class="gp-wall" x="6" y="6" width="388" height="428" rx="16"/>
-      <path class="gp-door" d="M170 434 h60"/>
-      ${zones}
-    </svg></div>
-    <div class="gp-rack" id="gp-rack-${isCoach?'c':'u'}" hidden></div>
-  </div>`;
-}
 function _gpEase(t){ return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2; }
 function _gpAnimVB(svg,to,ms){
   const from=svg.getAttribute('viewBox').split(/\s+/).map(Number);
@@ -7696,43 +7710,199 @@ function _dumbbellSVG(col){
     <rect class="db-end" x="6" y="15" width="5" height="10" rx="2"/><rect class="db-end" x="85" y="15" width="5" height="10" rx="2"/>
   </svg>`;
 }
-function gpOpenZone(id,isCoach){
-  const k=isCoach?'c':'u', svg=$('gp-svg-'+k), rack=$('gp-rack-'+k); if(!svg||!rack) return;
-  window._gpZone=id;
-  const z=GP_ZONES[id], pad=14;
-  // garde les proportions du plan pour un zoom propre
-  let w=z.w+pad*2, h=z.h+pad*2; const ar=GP_VB[2]/GP_VB[3]; if(w/h>ar) h=w/ar; else w=h*ar;
-  const cx=z.x+z.w/2, cy=z.y+z.h/2;
-  _gpAnimVB(svg,[cx-w/2,cy-h/2,w,h],650);
-  svg.querySelectorAll('.gp-z').forEach(g=>g.classList.toggle('gp-dim',g.dataset.z!==id));
-  svg.querySelector(`.gp-z[data-z="${id}"]`)?.classList.add('gp-sel');
-  $('gp-back-'+k).hidden=false; $('gp-hint-'+k).textContent=`${z.name} · ${_resCatOf(id).label}`;
-  const list=_resList().filter(r=>r.cat===id&&(isCoach||(r.content||'').trim()));
-  const pins=!isCoach&&currentClient?((S.resPinned||{})[currentClient.id]||[]):[], seen=!isCoach&&currentClient?((S.resSeen||{})[currentClient.id]||{}):{};
-  rack.innerHTML=`<div class="rk-bar"></div><div class="rk-row">${list.map((r,i)=>`<button type="button" class="rk-db${(r.content||'').trim()?'':' rk-empty'}" style="--i:${i}" onclick="gpPick(this,'${_escT(r.id)}')" aria-label="Ouvrir la fiche ${_escT(r.title)}">
-      ${pins.includes(r.id)&&!seen[r.id]?'<span class="rl-new">Nouveau</span>':''}
-      <span class="rk-w">${_dumbbellSVG(z.col)}</span>
-      <span class="rk-t">${_escT(r.title)}</span>
-      <span class="rk-m">${(r.content||'').trim()?_resMins(r.content)+' min':'Vide'}</span>
-    </button>`).join('')||`<div class="rl-none">Aucune fiche dans cet espace pour l'instant.</div>`}
-    ${isCoach?`<button type="button" class="rk-db rk-add" style="--i:${list.length}" onclick="openEditRes('__new');setTimeout(()=>{const s=$('mr-cat');if(s)s.value='${id}'},60)"><span class="rk-w">${_icSvg('plus')}</span><span class="rk-t">Nouvelle fiche</span><span class="rk-m">dans cet espace</span></button>`:''}</div>`;
-  rack.hidden=false; rack.classList.remove('rk-in'); void rack.offsetWidth; rack.classList.add('rk-in');
-  if(window.innerWidth<700) setTimeout(()=>rack.scrollIntoView({behavior:_RM()?'auto':'smooth',block:'nearest'}),380);
-}
-function gpCloseZone(isCoach){
-  const k=isCoach?'c':'u', svg=$('gp-svg-'+k); if(!svg) return;
-  window._gpZone=null;
-  _gpAnimVB(svg,GP_VB,550);
-  svg.querySelectorAll('.gp-z').forEach(g=>g.classList.remove('gp-dim','gp-sel'));
-  const rack=$('gp-rack-'+k); rack.hidden=true; rack.innerHTML='';
-  $('gp-back-'+k).hidden=true; $('gp-hint-'+k).textContent='Choisis un espace de la salle';
-}
 function gpPick(el,id){
   if(_RM()){ openResFiche(id,null,el); return; }
   el.classList.add('rk-lift');
   setTimeout(()=>{ openResFiche(id,null,el); setTimeout(()=>el.classList.remove('rk-lift'),500); },330);
 }
 function gpToggleList(isCoach){ window._gpList=!window._gpList; isCoach?renderResCoach():renderClientRes(); }
+
+
+// ════════════════════════════════════════════
+// RESSOURCES : salle de sport en vue isométrique (zoom, déplacement, espaces cliquables)
+// ════════════════════════════════════════════
+const ISO_S=14, ISO_C=0.8660254;
+const _isoP=(x,y,z)=>[((x-y)*ISO_C*ISO_S),((x+y)*0.5*ISO_S-z*ISO_S)];
+const _isoPts=a=>a.map(p=>_isoP(...p).map(v=>v.toFixed(1)).join(',')).join(' ');
+function _shade(hex,k){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(k>=1?v+(255-v)*(k-1):v*k))); return `rgb(${f(r)},${f(g)},${f(b)})`; }
+// Un pavé en 3 faces visibles
+function _box(x,y,z,w,d,h,col,o={}){
+  const t=z+h;
+  const top=_isoPts([[x,y,t],[x+w,y,t],[x+w,y+d,t],[x,y+d,t]]);
+  const rf=_isoPts([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,t],[x+w,y,t]]);
+  const lf=_isoPts([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,t],[x,y+d,t]]);
+  const st=o.stroke===false?'':' stroke="rgba(0,0,0,.25)" stroke-width=".5"';
+  return `<polygon points="${lf}" fill="${_shade(col,.78)}"${st}/><polygon points="${rf}" fill="${_shade(col,.6)}"${st}/><polygon points="${top}" fill="${_shade(col,o.topK||1.08)}"${st}/>`;
+}
+const _ISO_ITEMS=[]; // [profondeur, svg]
+function _it(depth,svg){ _ISO_ITEMS.push([depth,svg]); }
+const IC_R='#c0152a', IC_K='#2a2a2e', IC_M='#8b8f98', IC_W='#e5e5e5';
+// ── Matériel ──
+function _rack(x,y){ let s=''; const p=.35,h=7.2,w=3.2,d=2.6;
+  [[0,0],[w-p,0],[0,d-p],[w-p,d-p]].forEach(([a,b])=>s+=_box(x+a,y+b,0,p,p,h,IC_R));
+  s+=_box(x,y,h-.3,w,p,.3,IC_K)+_box(x,y+d-p,h-.3,w,p,.3,IC_K)+_box(x,y+1.1,0,w,.4,.15,IC_K);
+  s+=_box(x-1.2,y+d*.45,3.6,w+2.4,.18,.18,IC_M)+_box(x-1.1,y+d*.45-.35,3.25,.3,.9,.9,IC_K)+_box(x+w+.8,y+d*.45-.35,3.25,.3,.9,.9,IC_K);
+  _it(x+y+w,s); }
+function _bench(x,y,rot){ let s='';
+  if(rot){ s+=_box(x+.3,y,0,.35,3.6,.9,IC_K)+_box(x,y,.9,1,3.6,.35,IC_R); }
+  else { s+=_box(x,y+.3,0,3.6,.35,.9,IC_K)+_box(x,y,.9,3.6,1,.35,IC_R); }
+  _it(x+y+2,s); }
+function _dbRack(x,y,len){ let s=_box(x,y,0,len,1.2,1.4,IC_K);
+  for(let i=0;i<len/0.9-1;i++){ s+=_box(x+.4+i*.9,y+.15,1.4,.35,.9,.35,i%2?IC_M:IC_R); }
+  _it(x+y+len/2,s); }
+function _treadmill(x,y){ let s=_box(x,y,0,1.6,4,.6,IC_K)+_box(x+.2,y+.3,.6,1.2,3.3,.08,'#3a3a40');
+  s+=_box(x,y,0,.2,.35,3,IC_M)+_box(x+1.4,y,0,.2,.35,3,IC_M)+_box(x,y-.1,2.8,1.6,.6,.45,IC_R);
+  _it(x+y+2,s); }
+function _bike(x,y){ let s=_box(x+.3,y+.5,0,.6,2.6,.25,IC_K)+_box(x+.45,y+.8,.25,.3,.3,2,IC_M)+_box(x+.25,y+.7,2.2,.7,.9,.2,IC_K)+_box(x+.45,y+2.4,.25,.3,.3,2.6,IC_M)+_box(x+.1,y+2.3,2.7,1,.4,.18,IC_R);
+  _it(x+y+1.5,s); }
+function _mat(x,y,w,d,col){ _it(x+y-2,_box(x,y,0,w,d,.12,col,{topK:1})); }
+function _roller(x,y){ _it(x+y,_box(x,y,0,2,.55,.55,'#4b5bdc')); }
+function _counter(x,y){ _it(x+y+3,_box(x,y,0,9,1.6,2.4,IC_K)+_box(x-.2,y-.2,2.4,9.4,2,.25,'#b45309')+_box(x+1,y+.3,2.65,.6,.6,.9,IC_W)+_box(x+2,y+.3,2.65,.5,.5,1.1,IC_R)+_box(x+6.5,y+.2,2.65,1.4,.9,.5,'#16a34a')); }
+function _stool(x,y){ _it(x+y,_box(x+.25,y+.25,0,.25,.25,2,IC_M)+_box(x,y,2,.8,.8,.25,IC_R)); }
+function _fridge(x,y){ _it(x+y+1,_box(x,y,0,2.4,1.4,5,'#d1d5db')+_box(x+.3,y+1.4,1,1.8,.05,3.6,'#7dd3fc',{stroke:false})); }
+function _scale(x,y){ _it(x+y,_box(x,y,0,1.6,1.6,.25,IC_W)+_box(x+.5,y+.1,.25,.6,.25,.12,'#38bdf8')); }
+function _desk(x,y,w,d){ _it(x+y+w/2,_box(x,y,0,w,d,2.4,'#f3f4f6')+_box(x-.15,y-.15,2.4,w+.3,d+.3,.18,IC_K)); }
+function _screen(x,y){ _it(x+y+.5,_box(x,y,2.6,.15,1.2,.9,IC_K)+_box(x+.05,y+.45,2.4,.1,.3,.25,IC_M)); }
+function _plant(x,y){ _it(x+y,_box(x,y,0,.9,.9,1,'#78350f')+_box(x-.2,y-.2,1,1.3,1.3,1.6,'#15803d')); }
+function _cabinet(x,y){ _it(x+y+1,_box(x,y,0,3,1.1,3.2,'#9ca3af')); }
+function _ball(x,y,col){ _it(x+y,_box(x,y,0,1.1,1.1,1.1,col)); }
+// Espaces (coordonnées au sol, en unités de salle 40 × 30)
+const ISO_W=40, ISO_D=30, ISO_H=8;
+const ISO_ZONES={
+  entrainement:{x:0,y:0,w:17,d:15,name:'Plateau muscu',col:'#ef4444'},
+  suivi:{x:18,y:0,w:8,d:8.5,name:'Coin pesée',col:'#38bdf8'},
+  nutrition:{x:27,y:0,w:13,d:9,name:'Bar à shakes',col:'#22c55e',lx:.3,ly:.75},
+  recuperation:{x:27,y:19,w:13,d:11,name:'Espace récup',col:'#818cf8'},
+  mental:{x:0,y:17,w:12,d:13,name:'Studio',col:'#f59e0b'},
+  appli:{x:14,y:22,w:11,d:8,name:'Accueil',col:'#e5e7eb'}
+};
+function _isoScene(){
+  _ISO_ITEMS.length=0;
+  // Plateau muscu
+  _rack(1.2,1.2); _rack(6.4,1.2); _dbRack(11.2,.6,5.2); _bench(2,8,1); _bench(6,8,1); _bench(10.5,7.5,0); _bench(10.5,11.5,0); _mat(1,12.2,5,2.2,'#1f2937');
+  // Coin pesée
+  _scale(19.5,1.5); _cabinet(22.4,.4); _screen(18.2,4.5);
+  // Bar
+  _counter(29,1.4); _fridge(37,.3); [30,32.5,35].forEach(a=>_stool(a,5.2));
+  // Cardio (décor)
+  [18.5,21,23.5].forEach(a=>_treadmill(a,10.5)); _bike(27.5,11); _bike(30,11); _bike(32.5,11);
+  // Studio
+  _mat(1.2,19.5,2.2,5,'#f59e0b'); _mat(4.4,19.5,2.2,5,'#fbbf24'); _mat(7.6,19.5,2.2,5,'#f59e0b'); _ball(2,26.4,'#a855f7'); _ball(5,26.6,'#22c55e'); _ball(8.2,26.4,'#3b82f6');
+  // Accueil
+  _desk(16,24,6,1.6); _desk(16,25.6,1.6,3); _plant(23.5,27.5); _screen(16.2,24.6);
+  // Récup
+  [28.5,31.6,34.7].forEach(a=>_mat(a,20.5,2.4,5.6,'#4f46e5')); _roller(28.8,27.4); _roller(32,27.4); _roller(35.2,27.4); _ball(38.2,22,'#818cf8');
+  return _ISO_ITEMS.sort((a,b)=>a[0]-b[0]).map((it,i)=>`<g class="iso-it" style="--k:${i}">${it[1]}</g>`).join('');
+}
+function _isoRoom(){
+  let s=`<polygon class="iso-floor" points="${_isoPts([[0,0,0],[ISO_W,0,0],[ISO_W,ISO_D,0],[0,ISO_D,0]])}"/>`;
+  for(let y=1.2;y<ISO_D;y+=1.2) s+=`<polyline class="iso-plank" points="${_isoPts([[0,y,0],[ISO_W,y,0]])}"/>`;
+  s+=_box(-.6,-.6,0,.6,ISO_D+.6,ISO_H,'#c7c9cf',{stroke:false})+_box(0,-.6,0,ISO_W,.6,ISO_H,'#d9dbe0',{stroke:false});
+  // miroir + logo au mur
+  s+=`<polygon points="${_isoPts([[1,0,1.2],[16,0,1.2],[16,0,5.6],[1,0,5.6]])}" fill="#bfdbfe" opacity=".55"/>`;
+  s+=`<polygon points="${_isoPts([[0,3,2],[0,10,2],[0,10,5.5],[0,3,5.5]])}" fill="${IC_R}" opacity=".9"/>`;
+  return s;
+}
+function _isoZoneShape(id,z,isCoach,n){
+  const pts=_isoPts([[z.x,z.y,.05],[z.x+z.w,z.y,.05],[z.x+z.w,z.y+z.d,.05],[z.x,z.y+z.d,.05]]);
+  const [lx,ly]=_isoP(z.x+z.w*(z.lx||.5),z.y+z.d*(z.ly||.5),0), off=!n&&!isCoach, cat=_resCatOf(id);
+  return {floor:`<polygon class="iso-zf" data-z="${id}" points="${pts}" style="--zc:${z.col}"/>`,
+    label:`<button type="button" class="iso-tag${off?' iso-off':''}" data-z="${id}" data-ax="${lx.toFixed(1)}" data-ay="${ly.toFixed(1)}" style="--zc:${z.col}" ${off?'disabled':''} aria-label="${_escT(z.name)} : ${_escT(cat.label)}, ${n} fiche${n>1?'s':''}">
+      <span class="iso-dot"></span><span class="iso-tx"><b>${_escT(z.name)}</b><small>${_escT(cat.label)}${n?` · ${n} fiche${n>1?'s':''}`:''}</small></span></button>`};
+}
+function _isoLayout(svg){
+  const st=svg.parentNode, ov=st&&st.querySelector('.iso-tags'); if(!ov) return;
+  const r=svg.getBoundingClientRect(), sr=st.getBoundingClientRect(), [x,y,w,h]=_isoVB(svg);
+  // preserveAspectRatio xMidYMid meet
+  const sc=Math.min(r.width/w,r.height/h), ox=r.left-sr.left+(r.width-w*sc)/2, oy=r.top-sr.top+(r.height-h*sc)/2;
+  ov.querySelectorAll('.iso-tag').forEach(t=>{ const px=(+t.dataset.ax-x)*sc+ox, py=(+t.dataset.ay-y)*sc+oy; t.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-100%)`; });
+}
+const ISO_VB0=(()=>{ const a=_isoP(0,ISO_D,0),b=_isoP(ISO_W,0,0),c=_isoP(0,0,ISO_H),d=_isoP(ISO_W,ISO_D,0); const x0=a[0]-30,x1=b[0]+30,y0=c[1]-30,y1=d[1]+30; return [x0,y0,x1-x0,y1-y0]; })();
+function _gymPlanHTML(isCoach){
+  const k=isCoach?'c':'u', cnt=_gpCount(isCoach);
+  const shapes=Object.entries(ISO_ZONES).map(([id,z])=>_isoZoneShape(id,z,isCoach,cnt[id]||0));
+  return `<div class="gp" id="gp-${k}">
+    <div class="gp-top"><div class="gp-hint" id="gp-hint-${k}">Touche un espace de la salle</div>
+      <button type="button" class="gp-back" id="gp-back-${k}" onclick="gpCloseZone(${isCoach})" hidden>${_icSvg('arrow')} Toute la salle</button></div>
+    <div class="gp-stage iso-stage">
+      <svg class="gp-svg iso-svg" id="gp-svg-${k}" viewBox="${ISO_VB0.map(v=>v.toFixed(1)).join(' ')}" role="group" aria-label="Plan de la salle en 3D" data-coach="${isCoach?1:0}">
+        <defs><filter id="iso-glow-${k}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <g class="iso-room">${_isoRoom()}</g>
+        <g class="iso-zones" style="filter:url(#iso-glow-${k})">${shapes.map(s=>s.floor).join('')}</g>
+        <g class="iso-items">${_isoScene()}</g>
+      </svg>
+      <div class="iso-tags">${shapes.map(s=>s.label).join('')}</div>
+      <div class="iso-ctrl"><button type="button" onclick="isoZoom('${k}',1.35)" aria-label="Zoomer">+</button><button type="button" onclick="isoZoom('${k}',1/1.35)" aria-label="Dézoomer">−</button><button type="button" onclick="isoReset('${k}')" aria-label="Recentrer">${_icSvg('home')}</button></div>
+    </div>
+    <div class="gp-rack" id="gp-rack-${k}" hidden></div>
+  </div>`;
+}
+// ── Zoom / déplacement ──
+function _isoVB(svg){ return svg.getAttribute('viewBox').split(/\s+/).map(Number); }
+function _isoSet(svg,v){ const mw=ISO_VB0[2]*1.6, minw=ISO_VB0[2]/5; let [x,y,w,h]=v; const r=ISO_VB0[3]/ISO_VB0[2];
+  if(w>mw){ const c=[x+w/2,y+h/2]; w=mw; h=w*r; x=c[0]-w/2; y=c[1]-h/2; }
+  if(w<minw){ const c=[x+w/2,y+h/2]; w=minw; h=w*r; x=c[0]-w/2; y=c[1]-h/2; }
+  svg.setAttribute('viewBox',[x,y,w,h].map(n=>n.toFixed(1)).join(' ')); }
+function isoZoom(k,f,cx,cy){ const svg=$('gp-svg-'+k); if(!svg) return; const [x,y,w,h]=_isoVB(svg); cx=cx??x+w/2; cy=cy??y+h/2;
+  const nw=w/f, nh=h/f; _gpAnimVB(svg,[cx-(cx-x)/f,cy-(cy-y)/f,nw,nh],cx===undefined?0:220); }
+function isoReset(k){ const svg=$('gp-svg-'+k); if(svg) _gpAnimVB(svg,ISO_VB0,500); }
+function _isoBind(k){
+  const svg=$('gp-svg-'+k); if(!svg||svg._bound) return; svg._bound=1;
+  new MutationObserver(()=>_isoLayout(svg)).observe(svg,{attributes:true,attributeFilter:['viewBox']});
+  if(window.ResizeObserver) new ResizeObserver(()=>_isoLayout(svg)).observe(svg);
+  requestAnimationFrame(()=>_isoLayout(svg));
+  svg.parentNode.querySelectorAll('.iso-tag').forEach(t=>{ t.addEventListener('click',()=>{ if(!t.disabled) gpOpenZone(t.dataset.z,svg.dataset.coach==='1'); });
+    t.addEventListener('pointerenter',()=>svg.querySelectorAll(`[data-z="${t.dataset.z}"]`).forEach(n=>n.classList.add('iso-hot')));
+    t.addEventListener('pointerleave',()=>svg.querySelectorAll('.iso-hot').forEach(n=>n.classList.remove('iso-hot'))); });
+  const P=new Map(); let moved=0, start=null, pinch=null;
+  const toSvg=(cx,cy)=>{ const r=svg.getBoundingClientRect(), [x,y,w,h]=_isoVB(svg); return [x+(cx-r.left)/r.width*w, y+(cy-r.top)/r.height*h]; };
+  svg.addEventListener('pointerdown',e=>{ P.set(e.pointerId,[e.clientX,e.clientY]); moved=0; start={vb:_isoVB(svg),pt:[e.clientX,e.clientY]};
+    if(P.size===2){ const [a,b]=[...P.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),vb:_isoVB(svg),c:toSvg((a[0]+b[0])/2,(a[1]+b[1])/2)}; } });
+  svg.addEventListener('pointermove',e=>{ if(!P.has(e.pointerId)) return; P.set(e.pointerId,[e.clientX,e.clientY]);
+    const r=svg.getBoundingClientRect();
+    if(P.size===2&&pinch){ const [a,b]=[...P.values()]; const f=Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d; const [x,y,w,h]=pinch.vb, c=pinch.c;
+      _isoSet(svg,[c[0]-(c[0]-x)/f,c[1]-(c[1]-y)/f,w/f,h/f]); moved=99; e.preventDefault(); return; }
+    const dx=e.clientX-start.pt[0], dy=e.clientY-start.pt[1]; if(Math.abs(dx)+Math.abs(dy)>6) moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+    if(moved>6){ const [x,y,w,h]=start.vb; svg.setAttribute('viewBox',[x-dx/r.width*w,y-dy/r.height*h,w,h].map(n=>n.toFixed(1)).join(' ')); svg.classList.add('iso-drag'); } });
+  const up=e=>{ P.delete(e.pointerId); if(P.size<2) pinch=null; if(!P.size) setTimeout(()=>svg.classList.remove('iso-drag'),0); };
+  svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up); svg.addEventListener('pointerleave',up);
+  svg.addEventListener('wheel',e=>{ e.preventDefault(); const c=toSvg(e.clientX,e.clientY), f=e.deltaY<0?1.15:1/1.15, [x,y,w,h]=_isoVB(svg); _isoSet(svg,[c[0]-(c[0]-x)/f,c[1]-(c[1]-y)/f,w/f,h/f]); },{passive:false});
+  // sélection d'un espace (sol ou étiquette)
+  const pick=e=>{ if(moved>6) return; const t=e.target.closest('[data-z]'); if(!t) return; const tag=svg.parentNode.querySelector(`.iso-tag[data-z="${t.dataset.z}"]`); if(tag&&tag.disabled) return; gpOpenZone(t.dataset.z,svg.dataset.coach==='1'); };
+  svg.addEventListener('click',pick);
+  // survol : l'espace s'illumine
+  svg.addEventListener('pointerover',e=>{ const t=e.target.closest('[data-z]'); svg.querySelectorAll('.iso-hot').forEach(n=>n.classList.remove('iso-hot')); if(t) svg.querySelectorAll(`[data-z="${t.dataset.z}"]`).forEach(n=>n.classList.add('iso-hot')); });
+  svg.addEventListener('pointerout',e=>{ if(!e.relatedTarget||!svg.contains(e.relatedTarget)) svg.querySelectorAll('.iso-hot').forEach(n=>n.classList.remove('iso-hot')); });
+}
+function gpOpenZone(id,isCoach){
+  const k=isCoach?'c':'u', svg=$('gp-svg-'+k), rack=$('gp-rack-'+k); if(!svg||!rack) return;
+  window._gpZone=id; const z=ISO_ZONES[id];
+  const pts=[[z.x,z.y,0],[z.x+z.w,z.y,0],[z.x+z.w,z.y+z.d,0],[z.x,z.y+z.d,0],[z.x,z.y,ISO_H*.7],[z.x+z.w,z.y+z.d,ISO_H*.7]].map(p=>_isoP(...p));
+  let x0=Math.min(...pts.map(p=>p[0])),x1=Math.max(...pts.map(p=>p[0])),y0=Math.min(...pts.map(p=>p[1]))-30,y1=Math.max(...pts.map(p=>p[1]));
+  let w=x1-x0+60,h=y1-y0+40; const ar=ISO_VB0[2]/ISO_VB0[3]; if(w/h>ar) h=w/ar; else w=h*ar;
+  _gpAnimVB(svg,[(x0+x1)/2-w/2,(y0+y1)/2-h/2,w,h],700);
+  svg.parentNode.querySelectorAll('[data-z]').forEach(n=>{ n.classList.toggle('iso-sel',n.dataset.z===id); n.classList.toggle('iso-dim',n.dataset.z!==id); });
+  svg.classList.add('iso-focus');
+  $('gp-back-'+k).hidden=false; $('gp-hint-'+k).textContent=`${z.name} · ${_resCatOf(id).label}`;
+  const zc=(GP_ZONES[id]||z).col;
+  const list=_resList().filter(r=>r.cat===id&&(isCoach||(r.content||'').trim()));
+  const pins=!isCoach&&currentClient?((S.resPinned||{})[currentClient.id]||[]):[], seen=!isCoach&&currentClient?((S.resSeen||{})[currentClient.id]||{}):{};
+  rack.innerHTML=`<div class="rk-bar"></div><div class="rk-row">${list.map((r,i)=>`<button type="button" class="rk-db${(r.content||'').trim()?'':' rk-empty'}" style="--i:${i}" onclick="gpPick(this,'${_escT(r.id)}')" aria-label="Ouvrir la fiche ${_escT(r.title)}">
+      ${pins.includes(r.id)&&!seen[r.id]?'<span class="rl-new">Nouveau</span>':''}
+      <span class="rk-w">${_dumbbellSVG(zc)}</span><span class="rk-t">${_escT(r.title)}</span><span class="rk-m">${(r.content||'').trim()?_resMins(r.content)+' min':'Vide'}</span></button>`).join('')||`<div class="rl-none">Aucune fiche dans cet espace pour l'instant.</div>`}
+    ${isCoach?`<button type="button" class="rk-db rk-add" style="--i:${list.length}" onclick="openEditRes('__new');setTimeout(()=>{const s=$('mr-cat');if(s)s.value='${id}'},60)"><span class="rk-w">${_icSvg('plus')}</span><span class="rk-t">Nouvelle fiche</span><span class="rk-m">dans cet espace</span></button>`:''}</div>`;
+  rack.hidden=false; rack.classList.remove('rk-in'); void rack.offsetWidth; rack.classList.add('rk-in');
+  if(window.innerWidth<900) setTimeout(()=>rack.scrollIntoView({behavior:_RM()?'auto':'smooth',block:'nearest'}),420);
+}
+function gpCloseZone(isCoach){
+  const k=isCoach?'c':'u', svg=$('gp-svg-'+k); if(!svg) return;
+  window._gpZone=null; _gpAnimVB(svg,ISO_VB0,600);
+  svg.classList.remove('iso-focus'); svg.parentNode.querySelectorAll('[data-z]').forEach(n=>n.classList.remove('iso-sel','iso-dim'));
+  const rack=$('gp-rack-'+k); rack.hidden=true; rack.innerHTML='';
+  $('gp-back-'+k).hidden=true; $('gp-hint-'+k).textContent='Touche un espace de la salle';
+}
+// branchement des gestes après chaque affichage
+new MutationObserver(()=>{ ['c','u'].forEach(k=>{ if($('gp-svg-'+k)) _isoBind(k); }); }).observe(document.documentElement,{childList:true,subtree:true});
 
 function toggleResContent(id){
   const full=document.getElementById('res-full-'+id);
