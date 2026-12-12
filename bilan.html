@@ -8,15 +8,15 @@
 <meta property="og:description" content="Réserve ton bilan gratuit avec Robin, coach sportif à Aix-en-Provence. Gratuit, sans engagement.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Robin Coaching France">
-<meta name="theme-color" content="#121410">
+<meta name="theme-color" content="#0e0f11">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='35' width='15' height='30' rx='3' fill='%23c0152a'/%3E%3Crect x='75' y='35' width='15' height='30' rx='3' fill='%23c0152a'/%3E%3Crect x='25' y='45' width='50' height='10' rx='2' fill='%23c0152a'/%3E%3Crect x='5' y='30' width='8' height='40' rx='3' fill='%23c0152a'/%3E%3Crect x='87' y='30' width='8' height='40' rx='3' fill='%23c0152a'/%3E%3C/svg%3E">
 <title>Bilan Gratuit — Robin Coaching France</title>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#121410;--s1:#181b15;--s2:#1f231b;--s3:#282d23;--border:#353c2e;
-  --red:#6aa339;--red2:#b5e07f;--red-dim:rgba(106,163,57,.12);--red-glow:rgba(106,163,57,.25);
-  --on-acc:#10140c;--muted:#a7ae9f;--text:#f0f4ea;--success:#2dd4bf;--warn:#f59e0b;--info:#38bdf8;
+  --bg:#0e0f11;--s1:#16171a;--s2:#1d1f22;--s3:#26282c;--border:#33363b;
+  --red:#ecebe6;--red2:#ffffff;--red-dim:rgba(236,235,230,.12);--red-glow:rgba(236,235,230,.25);
+  --acc:#7cc243;--on-acc:#0e0f11;--muted:#9a9ca1;--text:#f2f2ef;--success:#2dd4bf;--warn:#f59e0b;--info:#38bdf8;
   --r:12px;--rs:8px;--rl:18px;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -94,6 +94,11 @@ select option{background:var(--s2);color:var(--text);}
 .bk-chosen{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.3);border-radius:var(--rs);padding:10px 12px;font-size:13px;margin-top:12px;display:none}
 .bk-loading{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 .obj-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+
+/* Thème noir : le vert ne sert que d'accent */
+.pt span,.ch-logo span,.sc-brand span,.l-app-name span,.l-logo span,.sl-logo span,.coach-topbar-logo span{color:var(--acc)}
+.ch-wp-fill,.pr-progress-fill{background:var(--acc)!important}
+body.light-theme img.brand-logo{filter:invert(1) brightness(.15)}
 </style>
 </head>
 <body>
@@ -191,7 +196,7 @@ select option{background:var(--s2);color:var(--text);}
       <div>✅ Noter tes objectifs et tes questions</div>
       <div>✅ Signaler toute blessure ou douleur</div>
     </div>
-    <div style="background:var(--red-dim);border:1px solid rgba(106,163,57,.2);border-radius:var(--rs);padding:12px;margin-bottom:20px;font-size:12px;color:var(--muted)">
+    <div style="background:var(--red-dim);border:1px solid rgba(236,235,230,.2);border-radius:var(--rs);padding:12px;margin-bottom:20px;font-size:12px;color:var(--muted)">
       📧 robin.coaching@gmail.com<br>
       📱 07 70 00 19 71<br>
       📸 <a href="https://www.instagram.com/robin.coachingfrance" target="_blank" style="color:var(--red2)">@robin.coachingfrance</a>
