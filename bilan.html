@@ -8,15 +8,15 @@
 <meta property="og:description" content="Réserve ton bilan gratuit avec Robin, coach sportif à Aix-en-Provence. Gratuit, sans engagement.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Robin Coaching France">
-<meta name="theme-color" content="#151210">
+<meta name="theme-color" content="#121410">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='10' y='35' width='15' height='30' rx='3' fill='%23c0152a'/%3E%3Crect x='75' y='35' width='15' height='30' rx='3' fill='%23c0152a'/%3E%3Crect x='25' y='45' width='50' height='10' rx='2' fill='%23c0152a'/%3E%3Crect x='5' y='30' width='8' height='40' rx='3' fill='%23c0152a'/%3E%3Crect x='87' y='30' width='8' height='40' rx='3' fill='%23c0152a'/%3E%3C/svg%3E">
 <title>Bilan Gratuit — Robin Coaching France</title>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#151210;--s1:#1c1815;--s2:#241f1b;--s3:#2e2722;--border:#3c332c;
-  --red:#9c7357;--red2:#c9a284;--red-dim:rgba(156,115,87,.12);--red-glow:rgba(156,115,87,.25);
-  --muted:#b0a398;--text:#f2ebe4;--success:#22c55e;--warn:#f59e0b;--info:#38bdf8;
+  --bg:#121410;--s1:#181b15;--s2:#1f231b;--s3:#282d23;--border:#353c2e;
+  --red:#6aa339;--red2:#b5e07f;--red-dim:rgba(106,163,57,.12);--red-glow:rgba(106,163,57,.25);
+  --on-acc:#10140c;--muted:#a7ae9f;--text:#f0f4ea;--success:#2dd4bf;--warn:#f59e0b;--info:#38bdf8;
   --r:12px;--rs:8px;--rl:18px;
 }
 *{margin:0;padding:0;box-sizing:border-box;}
@@ -42,7 +42,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--red);}
 select{cursor:pointer;}
 select option{background:var(--s2);color:var(--text);}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:var(--rs);font-weight:700;font-size:13px;border:none;cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif;text-decoration:none;}
-.btn-red{background:var(--red);color:#fff;}
+.btn-red{background:var(--red);color:var(--on-acc);}
 .btn-red:hover{background:var(--red2);transform:translateY(-1px);box-shadow:0 5px 16px var(--red-glow);}
 .btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border);}
 .btn-ghost:hover{background:var(--s2);}
@@ -81,9 +81,9 @@ select option{background:var(--s2);color:var(--text);}
 .bk-day{margin-bottom:10px}
 .bk-day-name{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
 .bk-hours{display:flex;flex-wrap:wrap;gap:6px}
-.bk-hour{padding:9px 14px;border-radius:var(--rs);background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:var(--success);font-weight:800;font-size:13px;cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif}
-.bk-hour:hover{background:rgba(34,197,94,.2)}
-.bk-hour.sel{background:var(--success);color:#000;border-color:var(--success);box-shadow:0 4px 14px rgba(34,197,94,.3)}
+.bk-hour{padding:9px 14px;border-radius:var(--rs);background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.3);color:var(--success);font-weight:800;font-size:13px;cursor:pointer;transition:all .15s;font-family:'Nunito',sans-serif}
+.bk-hour:hover{background:rgba(45,212,191,.2)}
+.bk-hour.sel{background:var(--success);color:#000;border-color:var(--success);box-shadow:0 4px 14px rgba(45,212,191,.3)}
 .bk-empty{font-size:12px;color:var(--muted);text-align:center;padding:18px 10px;background:var(--s2);border-radius:var(--rs);border:1px dashed var(--border)}
 .bk-or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px;margin:14px 0;text-transform:uppercase;letter-spacing:1px}
 .bk-or::before,.bk-or::after{content:'';flex:1;height:1px;background:var(--border)}
@@ -91,7 +91,7 @@ select option{background:var(--s2);color:var(--text);}
 .bk-callback.sel{border-color:var(--info);background:rgba(56,189,248,.1)}
 .bk-callback .box{width:18px;height:18px;border-radius:5px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;color:transparent}
 .bk-callback.sel .box{background:var(--info);border-color:var(--info);color:#000}
-.bk-chosen{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3);border-radius:var(--rs);padding:10px 12px;font-size:13px;margin-top:12px;display:none}
+.bk-chosen{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.3);border-radius:var(--rs);padding:10px 12px;font-size:13px;margin-top:12px;display:none}
 .bk-loading{text-align:center;color:var(--muted);font-size:12px;padding:20px}
 .obj-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 </style>
@@ -191,7 +191,7 @@ select option{background:var(--s2);color:var(--text);}
       <div>✅ Noter tes objectifs et tes questions</div>
       <div>✅ Signaler toute blessure ou douleur</div>
     </div>
-    <div style="background:var(--red-dim);border:1px solid rgba(156,115,87,.2);border-radius:var(--rs);padding:12px;margin-bottom:20px;font-size:12px;color:var(--muted)">
+    <div style="background:var(--red-dim);border:1px solid rgba(106,163,57,.2);border-radius:var(--rs);padding:12px;margin-bottom:20px;font-size:12px;color:var(--muted)">
       📧 robin.coaching@gmail.com<br>
       📱 07 70 00 19 71<br>
       📸 <a href="https://www.instagram.com/robin.coachingfrance" target="_blank" style="color:var(--red2)">@robin.coachingfrance</a>
