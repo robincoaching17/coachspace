@@ -1297,6 +1297,15 @@ body.light-theme .iso-card{background:rgba(255,255,255,.9)}
 .cpill-av{color:var(--on-acc)!important}
 .l-card .lci{color:var(--acc)}
 .hamburger span,.cl-menu-btn span,.cl-menu-btn span:nth-child(2){background:var(--acc)!important}
+#landing>img.brand-logo{margin-top:auto;width:200px!important;margin-bottom:18px!important}
+@media(max-width:600px){
+ #landing{justify-content:space-evenly;padding:28px 0 22px}
+ #landing>img.brand-logo{margin-top:0;width:min(62vw,250px)!important;margin-bottom:0!important}
+ #landing>.l-ver{margin-bottom:0}
+ #landing .l-cards{width:100%;box-sizing:border-box;flex-wrap:nowrap}
+ #landing .l-card{flex:1 1 0;width:auto;min-height:min(30vh,250px);display:flex;flex-direction:column;justify-content:center}
+ #landing .lci svg{width:56px;height:56px}
+}
 .coach-logout{display:block;width:calc(100% - 4px);margin:10px 2px 0}
 .btn-deco,.cld-logout{color:var(--acc)!important;border-color:color-mix(in srgb,var(--acc) 55%,transparent)!important}
 .btn-deco:hover,.cld-logout:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)!important}
