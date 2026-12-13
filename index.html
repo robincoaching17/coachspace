@@ -1297,6 +1297,7 @@ body.light-theme .iso-card{background:rgba(255,255,255,.9)}
 .cpill-av{color:var(--on-acc)!important}
 .l-card .lci{color:var(--acc)}
 .hamburger span,.cl-menu-btn span,.cl-menu-btn span:nth-child(2){background:var(--acc)!important}
+.coach-logout{display:block;width:calc(100% - 4px);margin:10px 2px 0}
 .btn-deco,.cld-logout{color:var(--acc)!important;border-color:color-mix(in srgb,var(--acc) 55%,transparent)!important}
 .btn-deco:hover,.cld-logout:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)!important}
 
@@ -1692,6 +1693,7 @@ img.brand-logo.lt{display:none}body.light-theme img.brand-logo.dk{display:none}b
     </nav>
     <div class="sidebar-foot">
       <div class="cpill"><div class="cpill-av" id="c-av">R</div><div><div class="cpill-name" id="c-name">Robin</div><div class="cpill-role">Coach · BPJEPS</div></div></div>
+      <button type="button" class="cld-logout coach-logout" onclick="coachLogout()">Se déconnecter</button>
     </div>
   </aside>
   <div class="coach-main">
@@ -2948,6 +2950,11 @@ function goClientLogin(){
   const pi=$('cl-prenom');const ni=$('cl-nom');const pw=$('cl-pwd');
   if(pi)pi.value='';if(ni)ni.value='';if(pw)pw.value='';
   setTimeout(()=>pi?.focus(),100);
+}
+function coachLogout(){
+  try{ if(typeof closeSidebar==='function') closeSidebar(); }catch(e){}
+  document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch(e){}});
+  showScreen('landing');
 }
 function coachLogin(){
   try{
