@@ -97,6 +97,8 @@ body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;font
 .inst-warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.35);color:var(--text);border-radius:var(--rs);padding:10px 12px;font-size:12px;margin-bottom:10px;line-height:1.5}
 .inst-tip{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6}
 .repl-line{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.repl-hint{display:none;font-size:11px;color:var(--muted);margin:-2px 0 6px}
+.repl-custom{display:none;margin:0 0 8px}
 .repl-lbl{flex:0 0 62px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--info)}
 .repl-inp{flex:1;min-width:0;width:100%!important;margin:0!important;background:var(--s1)!important;border:1px solid var(--border)!important;border-radius:var(--rs)!important;padding:6px 9px!important;font-size:12px!important;color:var(--text)!important;outline:none}
 .snav .si{font-size:15px;width:18px;height:18px;text-align:center;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -1070,6 +1072,7 @@ a.contact-link:hover{text-decoration:underline;}
 #exo-ac{position:fixed;z-index:4000;display:none;overflow:auto;background:var(--s1);border:1px solid var(--border);border-radius:var(--rs);box-shadow:0 12px 30px rgba(0,0,0,.45);padding:4px}
 #exo-ac .ac-it{display:flex;align-items:center;gap:6px;border-radius:8px;cursor:pointer}
 #exo-ac .ac-it:hover,#exo-ac .ac-it.hi{background:var(--s3)}
+#exo-ac .ac-gh{padding:8px 10px 4px;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--acc,var(--muted))}
 #exo-ac .ac-n{flex:1;padding:9px 10px;font-size:13px;font-weight:600;color:var(--text)}
 #exo-ac .ac-x{flex:none;width:34px;height:34px;border:0;background:none;color:var(--muted);font-size:14px;border-radius:8px;cursor:pointer}
 #exo-ac .ac-x:hover{background:rgba(239,68,68,.15);color:#ef4444}
@@ -3950,11 +3953,34 @@ function getExoSuggestions(){
   return Object.entries(_collectProgNames('name')).filter(([k])=>!hid.has(k)).map(([,o])=>o.label).sort((a,b)=>a.localeCompare(b,'fr'));
 }
 
+// Exercices déjà présents dans les séances d'un coaché (programmes + remplacements)
+const _METHOD_WORDS=new Set(['superset','bi-set','tri-set','circuit','emom','amrap','tabata','drop set','rest-pause','cluster set']);
+function _acClientId(inp){
+  if(inp&&inp.closest('#tp-builder')) return parseInt($('b-client')?.value)||0;
+  return currentClient?.id||0;
+}
+function _clientExoNames(cid){
+  if(!cid) return [];
+  const m={}, hid=_hiddenSet('names');
+  const add=v=>{ v=(v||'').trim(); if(!v) return; const k=normalizeExoName(v); if(_METHOD_WORDS.has(v.toLowerCase())||hid.has(k)) return; m[k]=m[k]||{spell:{}}; m[k].spell[v]=(m[k].spell[v]||0)+1; };
+  (S.programmes||[]).filter(p=>p.clientId==cid).forEach(p=>{
+    const weeks=p.weeks||(p.seances?[{seances:p.seances}]:[]);
+    weeks.forEach(w=>(w.seances||[]).forEach(s=>(s.exos||[]).forEach(e=>{
+      add(e.name); const md=e.methodData||{};
+      (md.exercises||[]).forEach(x=>add(x&&x.name)); (md.stations||[]).forEach(x=>add(x&&x.name));
+    })));
+  });
+  Object.values((S.exoReplacements||{})[cid]||{}).forEach(r=>add(r&&r.newName));
+  return Object.values(m).map(o=>Object.entries(o.spell).sort((a,b)=>b[1]-a[1])[0][0]).sort((a,b)=>a.localeCompare(b,'fr'));
+}
+
 // ── Liste de suggestions maison (noms d'exercices / variantes) avec ✕ pour retirer un nom ──
 const _AC={el:null,inp:null,kind:null,items:[],hi:-1};
 function _acKindOf(inp){
   if(!inp||inp.tagName!=='INPUT') return null;
   if(inp.dataset.ac) return inp.dataset.ac;
+  const _h=(inp.getAttribute('onchange')||'')+(inp.getAttribute('oninput')||'');
+  if(/\.name\s*=\s*this\.value/.test(_h)&&inp.closest('[id^="method-custom-"]')){ inp.dataset.ac='names'; inp.setAttribute('autocomplete','off'); return 'names'; }
   const l=inp.getAttribute('list')||'';
   const k=l.startsWith('dl-exo')?'names':(l==='dl-variants'?'variants':null);
   if(k){ inp.dataset.ac=k; inp.removeAttribute('list'); inp.setAttribute('autocomplete','off'); }
@@ -3965,13 +3991,19 @@ function _acRender(){
   const {inp,kind}=_AC; if(!inp) return;
   let box=_AC.el; if(!box){ box=_AC.el=document.createElement('div'); box.id='exo-ac'; box.setAttribute('role','listbox'); document.body.appendChild(box); }
   const q=normalizeExoName(inp.value);
-  let list=_acAll(kind);
-  if(q){ list=list.filter(n=>normalizeExoName(n).includes(q)&&normalizeExoName(n)!==q).sort((a,b)=>(normalizeExoName(b).startsWith(q)?1:0)-(normalizeExoName(a).startsWith(q)?1:0)); }
-  _AC.items=list.slice(0,60);
+  const _flt=l=>q?l.filter(n=>normalizeExoName(n).includes(q)&&normalizeExoName(n)!==q).sort((a,b)=>(normalizeExoName(b).startsWith(q)?1:0)-(normalizeExoName(a).startsWith(q)?1:0)):l;
+  let mine=[], cid=0;
+  if(kind==='names'){ cid=_acClientId(inp); mine=_flt(_clientExoNames(cid)); }
+  const mineK=new Set(mine.map(normalizeExoName));
+  const _inB=!!inp.closest('#tp-builder');
+  let list=_inB?_flt(_acAll(kind).filter(n=>!mineK.has(normalizeExoName(n)))):[];
+  _AC.items=mine.concat(list).slice(0,80); _AC.nMine=Math.min(mine.length,_AC.items.length);
   if(!_AC.items.length){ box.style.display='none'; return; }
   if(_AC.hi>=_AC.items.length) _AC.hi=-1;
-  box.innerHTML=_AC.items.map((n,i)=>`<div class="ac-it${i===_AC.hi?' hi':''}" role="option" data-i="${i}"><span class="ac-n">${_escT(n)}</span><button type="button" class="ac-x" data-x="${i}" aria-label="Ne plus proposer ${_escT(n)}" title="Ne plus proposer">✕</button></div>`).join('')
-    +`<div class="ac-ft" data-mgr="1">Gérer la liste…</div>`;
+  const _cc=(S.clients||[]).find(c=>c.id==cid)||{}; const _cn=(_cc.prenom||_cc.name||'ce coaché').split(' ')[0];
+  const _gh=(t)=>`<div class="ac-gh">${_escT(t)}</div>`;
+  box.innerHTML=_AC.items.map((n,i)=>(i===0&&_AC.nMine?_gh('Déjà dans les séances de '+_cn):'')+(i===_AC.nMine&&_AC.nMine?_gh('Autres exercices'):'')+`<div class="ac-it${i===_AC.hi?' hi':''}" role="option" data-i="${i}"><span class="ac-n">${_escT(n)}</span>${_inB?`<button type="button" class="ac-x" data-x="${i}" aria-label="Ne plus proposer ${_escT(n)}" title="Ne plus proposer">✕</button>`:''}</div>`).join('')
+    +(_inB?`<div class="ac-ft" data-mgr="1">Gérer la liste…</div>`:'');
   const r=inp.getBoundingClientRect(), below=window.innerHeight-r.bottom;
   box.style.display='block'; box.style.left=Math.max(4,r.left)+'px'; box.style.width=Math.max(220,r.width)+'px';
   if(below<200&&r.top>below){ box.style.top='auto'; box.style.bottom=(window.innerHeight-r.top+4)+'px'; box.style.maxHeight=Math.min(280,r.top-10)+'px'; }
@@ -8632,18 +8664,22 @@ function openReplaceExo(pid,eid,oldName,currentMethod){
   if(!logRow) return;
   const replDiv=document.createElement('div');
   replDiv.id=`replace-wrap-${pid}-${eid}`;
+  const _rf=window._replFake=(window._replFake||90000)+1; replDiv.dataset.rf=_rf;
   replDiv.style.cssText='background:rgba(56,189,248,.06);border:1px solid rgba(56,189,248,.2);border-radius:6px;padding:8px 10px;margin:6px 4px';
   const curMethod=currentMethod||'Classique';
   const methodOpts=METHODS.map(m=>`<option value="${m}"${m===curMethod?' selected':''}>${m}</option>`).join('');
   replDiv.innerHTML=`
     <div style="font-size:10px;color:var(--info);font-weight:700;margin-bottom:6px">🔄 Remplacer "${oldName}"</div>
-    <div style="margin-bottom:6px"><input type="text" id="repl-name-${pid}-${eid}" placeholder="Nouvel exercice" style="width:100%;background:var(--s1);border:1px solid var(--border);border-radius:var(--rs);padding:6px 10px;font-size:13px;font-weight:700;color:var(--text);outline:none"></div>
+    <div style="margin-bottom:6px"><input type="text" id="repl-name-${pid}-${eid}" data-ac="names" autocomplete="off" placeholder="Nouvel exercice" style="width:100%;background:var(--s1);border:1px solid var(--border);border-radius:var(--rs);padding:6px 10px;font-size:13px;font-weight:700;color:var(--text);outline:none"></div>
     <div class="repl-line"><label class="repl-lbl">Variante</label>
       <input type="text" id="repl-variant-${pid}-${eid}" placeholder="ex : haltères, prise serrée… (optionnel)" class="repl-inp" style="font-style:italic">
     </div>
     <div class="repl-line"><label class="repl-lbl">Méthode</label>
       <select id="repl-method-${pid}-${eid}" onchange="toggleReplTempo('${pid}','${eid}')" class="repl-inp">${methodOpts}</select>
     </div>
+    <div class="repl-hint" id="repl-hint-${pid}-${eid}"></div>
+    <input type="hidden" id="mth-${_rf}-1" value="${curMethod}">
+    <div class="repl-custom" id="method-custom-${_rf}-1"></div>
     <div id="repl-tempo-${pid}-${eid}" style="display:${curMethod==='Tempo'?'flex':'none'};gap:4px;align-items:center;margin-bottom:6px;background:rgba(139,92,246,.06);border:1px solid rgba(139,92,246,.2);border-radius:var(--rs);padding:6px 8px">
       <span style="font-size:10px;font-weight:700;color:#a855f7">⏱</span>
       <input type="text" id="repl-t1-${pid}-${eid}" placeholder="P1" value="4" style="width:32px;text-align:center;background:var(--s1);border:1px solid var(--border);border-radius:3px;padding:3px;font-size:11px;font-weight:700;color:var(--text)">
@@ -8680,17 +8716,55 @@ function openReplaceExo(pid,eid,oldName,currentMethod){
       const t4=document.getElementById(`repl-t4-${pid}-${eid}`);if(t4&&tp[3])t4.value=tp[3];
     }
   }
+  { // méthode actuelle : on reprend ses réglages (remplacement déjà fait, sinon programme)
+    const m0=document.getElementById(`repl-method-${pid}-${eid}`)?.value;
+    let seedData=(_existRepl&&_existRepl.method===m0)?_existRepl.methodData:null;
+    if(!seedData){ try{ const pr=(S.programmes||[]).find(p=>String(p.id)===String(pid)); let ex=null;
+      (pr&&(pr.weeks||[{seances:pr.seances||[]}])||[]).forEach(w=>(w.seances||[]).forEach(sn=>(sn.exos||[]).forEach(e=>{ if(e&&String(e.id)===String(eid)&&!ex) ex=e; })));
+      if(ex&&ex.method===m0&&ex.methodData) seedData=ex.methodData; }catch(e){} }
+    _renderReplMethod(pid,eid,seedData?{method:m0,data:seedData}:null);
+  }
   document.getElementById(`repl-name-${pid}-${eid}`)?.focus();
 }
 
+const _REPL_STORE={'Drop Set':()=>dropSetData,'Rest-Pause':()=>restPauseData,'Circuit':()=>circuitData,'Superset':()=>supersetData,'Bi-Set':()=>supersetData,'Tri-Set':()=>supersetData,'EMOM':()=>emomData,'AMRAP':()=>amrapData,'Tabata':()=>tabataData,'Cluster Set':()=>clusterData};
+const _REPL_HINTS={'Classique':'Séries, répétitions et charge du programme.','Pyramidal':'Charge qui monte (ou descend) à chaque série.','Tempo':'Règle la vitesse de chaque phase du mouvement.','Superset':'2 exercices enchaînés sans repos : renseigne les deux.','Bi-Set':'2 exercices du même muscle enchaînés : renseigne les deux.','Tri-Set':'3 exercices enchaînés sans repos.','Drop Set':'Après chaque série, on baisse la charge et on continue.','Rest-Pause':'Une série, une courte pause, puis des relances.','Circuit':'Plusieurs exercices en stations, répétés en tours.','EMOM':'Un effort au début de chaque minute.','AMRAP':'Un maximum de tours dans le temps donné.','Tabata':'20 s d\'effort, 10 s de repos, 8 tours.','Cluster Set':'Mini-séries avec de très courts repos.'};
 function toggleReplTempo(pid,eid){
   const sel=document.getElementById(`repl-method-${pid}-${eid}`);
   const tw=document.getElementById(`repl-tempo-${pid}-${eid}`);
   if(sel&&tw) tw.style.display=sel.value==='Tempo'?'flex':'none';
+  _renderReplMethod(pid,eid);
+}
+// Affiche les champs propres à la méthode choisie, dans le panneau « Remplacer »
+function _renderReplMethod(pid,eid,seed){
+  const wrap=document.getElementById(`replace-wrap-${pid}-${eid}`); if(!wrap) return;
+  const rf=wrap.dataset.rf, method=document.getElementById(`repl-method-${pid}-${eid}`)?.value||'Classique';
+  const mh=document.getElementById(`mth-${rf}-1`); if(mh) mh.value=method;
+  const hint=document.getElementById(`repl-hint-${pid}-${eid}`); if(hint){ hint.textContent=_REPL_HINTS[method]||''; hint.style.display=hint.textContent?'block':'none'; }
+  const box=document.getElementById(`method-custom-${rf}-1`); if(!box) return;
+  const st=_REPL_STORE[method];
+  if(!st){ box.innerHTML=''; box.style.display='none'; return; }
+  const store=st(), k=`${rf}-1`;
+  if(seed&&seed.method===method&&seed.data) store[k]=JSON.parse(JSON.stringify(seed.data));
+  else if(store[k]&&store[k]._m!==method) delete store[k];
+  box.style.display='block';
+  try{ renderMethodCustom(rf,1,method); if(store[k]) store[k]._m=method; }catch(e){ box.innerHTML=''; box.style.display='none'; }
+  // Pré-remplit le 1er exercice avec le nom saisi
+  const nm=document.getElementById(`repl-name-${pid}-${eid}`)?.value.trim();
+  const d=store[k]; const first=d&&((d.exercises&&d.exercises[0])||(d.stations&&d.stations[0]));
+  if(nm&&first&&!first.name&&!_METHOD_WORDS.has(nm.toLowerCase())){ first.name=nm; try{ renderMethodCustom(rf,1,method); }catch(e){} }
+}
+function _replMethodData(pid,eid,method){
+  const wrap=document.getElementById(`replace-wrap-${pid}-${eid}`); const st=_REPL_STORE[method];
+  if(!wrap||!st) return null;
+  const d=st()[`${wrap.dataset.rf}-1`]; if(!d) return null;
+  const c=JSON.parse(JSON.stringify(d)); delete c._m; return c;
 }
 
 function confirmReplaceExo(pid,eid,oldName){
-  const newName=document.getElementById(`repl-name-${pid}-${eid}`)?.value.trim();
+  let newName=document.getElementById(`repl-name-${pid}-${eid}`)?.value.trim();
+  const _mSel=document.getElementById(`repl-method-${pid}-${eid}`)?.value||'Classique';
+  if(!newName&&['Superset','Bi-Set','Tri-Set','Circuit','EMOM','AMRAP','Tabata'].includes(_mSel)) newName=_mSel;
   if(!newName){showToast('Donne un nom d\'exercice');return;}
   const newVariant=document.getElementById(`repl-variant-${pid}-${eid}`)?.value.trim()||'';
   const newMethod=document.getElementById(`repl-method-${pid}-${eid}`)?.value||'Classique';
@@ -8702,6 +8776,8 @@ function confirmReplaceExo(pid,eid,oldName){
     const t3=document.getElementById(`repl-t3-${pid}-${eid}`)?.value||'2';
     const t4=document.getElementById(`repl-t4-${pid}-${eid}`)?.value||'0';
     newMethodData={tempo:`${t1}-${t2}-${t3}-${t4}`};
+  } else if(_REPL_STORE[newMethod]){
+    newMethodData=_replMethodData(pid,eid,newMethod);
   }
   // Store replacement
   if(!S.exoReplacements) S.exoReplacements={};
