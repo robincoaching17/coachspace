@@ -1323,6 +1323,26 @@ body.light-theme .iso-card{background:rgba(255,255,255,.9)}
 .pt span,.ch-logo span,.sc-brand span,.l-app-name span,.l-logo span,.sl-logo span,.coach-topbar-logo span{color:var(--acc)}
 .ch-wp-fill,.pr-progress-fill{background:var(--acc)!important}
 img.brand-logo.lt{display:none}body.light-theme img.brand-logo.dk{display:none}body.light-theme img.brand-logo.lt{display:inline-block}
+
+/* Salle v2 : animations douces */
+.iso-shadows,.iso-light,.iso-lamps{pointer-events:none}
+.iso-beam{animation:isoBeam 7s ease-in-out infinite}
+@keyframes isoBeam{0%,100%{opacity:.75}50%{opacity:1}}
+.iso-dust{opacity:0;animation:isoDust var(--t,9s) linear infinite;animation-delay:var(--d,0s)}
+@keyframes isoDust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.55}85%{opacity:.4}100%{opacity:0;transform:translate(6px,-14px)}}
+.iso-belt{animation:isoBelt 1.4s linear infinite}
+@keyframes isoBelt{to{stroke-dashoffset:-10.4}}
+.iso-glow-scr{animation:isoScr 3.2s ease-in-out infinite}
+@keyframes isoScr{0%,100%{opacity:.85}50%{opacity:.55}}
+.iso-glow-fr{animation:isoScr 5s ease-in-out infinite}
+.iso-lampglow{animation:isoLamp 4s ease-in-out infinite}
+@keyframes isoLamp{0%,100%{opacity:.85}50%{opacity:1}}
+.iso-sway{animation:isoSway 5s ease-in-out infinite;transform-box:view-box}
+@keyframes isoSway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.iso-sheen{animation:isoSheen 9s ease-in-out infinite}
+@keyframes isoSheen{0%,100%{opacity:.04}50%{opacity:.12}}
+.iso-open .iso-beam,.iso-open .iso-dust,.iso-open .iso-belt,.iso-open .iso-sway{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.iso-beam,.iso-dust,.iso-belt,.iso-glow-scr,.iso-glow-fr,.iso-lampglow,.iso-sway,.iso-sheen{animation:none!important}.iso-dust{opacity:.3}}
 </style>
   <!-- Firebase SDK -->
   <script type="module">
@@ -7803,47 +7823,124 @@ const ISO_S=14, ISO_C=0.8660254;
 const _isoP=(x,y,z)=>[((x-y)*ISO_C*ISO_S),((x+y)*0.5*ISO_S-z*ISO_S)];
 const _isoPts=a=>a.map(p=>_isoP(...p).map(v=>v.toFixed(1)).join(',')).join(' ');
 function _shade(hex,k){ const n=parseInt(hex.slice(1),16); let r=n>>16,g=(n>>8)&255,b=n&255; const f=v=>Math.max(0,Math.min(255,Math.round(k>=1?v+(255-v)*(k-1):v*k))); return `rgb(${f(r)},${f(g)},${f(b)})`; }
-// Un pavé en 3 faces visibles
+// ── Salle v2 : volumes arrondis, lumière, ombres douces et légères animations ──
+const _V={X:[ISO_C*ISO_S,.5*ISO_S],Y:[-ISO_C*ISO_S,.5*ISO_S],Z:[0,-ISO_S]};
+const _f1=v=>(+v).toFixed(1);
+// Un pavé, faces légèrement dégradées, arête supérieure éclairée (plus de contour noir)
 function _box(x,y,z,w,d,h,col,o={}){
   const t=z+h;
   const top=_isoPts([[x,y,t],[x+w,y,t],[x+w,y+d,t],[x,y+d,t]]);
   const rf=_isoPts([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,t],[x+w,y,t]]);
   const lf=_isoPts([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,t],[x,y+d,t]]);
-  const st=o.stroke===false?'':' stroke="rgba(0,0,0,.25)" stroke-width=".5"';
-  return `<polygon points="${lf}" fill="${_shade(col,.78)}"${st}/><polygon points="${rf}" fill="${_shade(col,.6)}"${st}/><polygon points="${top}" fill="${_shade(col,o.topK||1.08)}"${st}/>`;
+  const r=o.round?` stroke-linejoin="round" stroke-width="${o.round}"`:'';
+  const edge=o.edge===false?'':`<polyline points="${_isoPts([[x,y+d,t],[x+w,y+d,t],[x+w,y,t]])}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width=".6"/>`;
+  return `<polygon points="${lf}" fill="${_shade(col,.74)}"${r?` stroke="${_shade(col,.74)}"`+r:''}/>`
+    +`<polygon points="${rf}" fill="${_shade(col,.56)}"${r?` stroke="${_shade(col,.56)}"`+r:''}/>`
+    +`<polygon points="${top}" fill="${_shade(col,o.topK||1.1)}"${r?` stroke="${_shade(col,o.topK||1.1)}"`+r:''}/>`+edge;
 }
+// Disque (cercle vu en perspective) dans le plan donné
+function _disc(x,y,z,r,plane,fill,extra=''){
+  const [cx,cy]=_isoP(x,y,z), u=_V[plane[0].toUpperCase()], v=_V[plane[1].toUpperCase()];
+  return `<circle r="1" fill="${fill}" transform="matrix(${_f1(u[0]*r)} ${_f1(u[1]*r)} ${_f1(v[0]*r)} ${_f1(v[1]*r)} ${_f1(cx)} ${_f1(cy)})"${extra}/>`;
+}
+// Cylindre le long d'un axe (x, y ou z) : corps + reflet + extrémité éclairée
+function _cyl(x,y,z,r,len,axis,col,o={}){
+  const a=axis, d=a==='x'?[len,0,0]:a==='y'?[0,len,0]:[0,0,len];
+  const p0=_isoP(x,y,z), p1=_isoP(x+d[0],y+d[1],z+d[2]);
+  let dx=p1[0]-p0[0], dy=p1[1]-p0[1]; const L=Math.hypot(dx,dy)||1; const n=[-dy/L,dx/L], e=1.2247*ISO_S*r;
+  const q=(p,k)=>`${_f1(p[0]+n[0]*e*k)},${_f1(p[1]+n[1]*e*k)}`;
+  const plane=a==='x'?'yz':a==='y'?'xz':'xy';
+  const endCap=a==='z'?_disc(x+d[0],y+d[1],z+d[2],r,plane,_shade(col,1.15)):_disc(x+d[0],y+d[1],z+d[2],r,plane,_shade(col,.9));
+  return _disc(x,y,z,r,plane,_shade(col,.55))
+    +`<polygon points="${q(p0,1)} ${q(p1,1)} ${q(p1,-1)} ${q(p0,-1)}" fill="${_shade(col,.7)}"/>`
+    +`<polygon points="${q(p0,.55)} ${q(p1,.55)} ${q(p1,.05)} ${q(p0,.05)}" fill="${_shade(col,1.05)}" opacity=".55"/>`
+    +`<polyline points="${q(p0,.35)} ${q(p1,.35)}" stroke="rgba(255,255,255,.45)" stroke-width="${_f1(Math.max(.4,e*.12))}" stroke-linecap="round"/>`
+    +(o.noCap?'':endCap);
+}
+// Sphère avec dégradé radial (ballons, feuillage)
+const _SPH=new Set();
+function _sphere(x,y,z,r,col){ const id='sph'+col.replace(/[^0-9a-f]/gi,''); _SPH.add(col);
+  const [cx,cy]=_isoP(x,y,z+r); return `<circle cx="${_f1(cx)}" cy="${_f1(cy)}" r="${_f1(r*ISO_S*1.12)}" fill="url(#${id})"/>`; }
+function _sphDefs(){ return [..._SPH].map(c=>`<radialGradient id="sph${c.replace(/[^0-9a-f]/gi,'')}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${_shade(c,1.45)}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${_shade(c,.45)}"/></radialGradient>`).join(''); }
+// Ombre douce au sol
+const _ISO_SH=[];
+function _shadow(x,y,w,d,k=1){ const [cx,cy]=_isoP(x+w/2,y+d/2,0);
+  _ISO_SH.push(`<circle r="1" fill="rgba(0,0,0,${(.42*k).toFixed(2)})" transform="matrix(${_f1(_V.X[0]*w*.62)} ${_f1(_V.X[1]*w*.62)} ${_f1(_V.Y[0]*d*.62)} ${_f1(_V.Y[1]*d*.62)} ${_f1(cx)} ${_f1(cy)})"/>`); }
 const _ISO_ITEMS=[]; // [profondeur, svg]
 function _it(depth,svg){ _ISO_ITEMS.push([depth,svg]); }
-const IC_R='#ecebe6', IC_K='#2a2a2e', IC_M='#8b8f98', IC_W='#e5e5e5';
+const IC_R='#ecebe6', IC_K='#2a2a2e', IC_M='#9aa0a8', IC_W='#e9e9e4', IC_G='#7cc243', IC_WOOD='#b9875a', IC_LEATHER='#1d1f23';
 // ── Matériel ──
-function _rack(x,y){ let s=''; const p=.35,h=7.2,w=3.2,d=2.6;
-  [[0,0],[w-p,0],[0,d-p],[w-p,d-p]].forEach(([a,b])=>s+=_box(x+a,y+b,0,p,p,h,IC_R));
-  s+=_box(x,y,h-.3,w,p,.3,IC_K)+_box(x,y+d-p,h-.3,w,p,.3,IC_K)+_box(x,y+1.1,0,w,.4,.15,IC_K);
-  s+=_box(x-1.2,y+d*.45,3.6,w+2.4,.18,.18,IC_M)+_box(x-1.1,y+d*.45-.35,3.25,.3,.9,.9,IC_K)+_box(x+w+.8,y+d*.45-.35,3.25,.3,.9,.9,IC_K);
+function _plate(x,y,z,r,col){ return _cyl(x,y,z,r,.28,'x',col||'#26282c'); }
+function _rack(x,y){ const p=.32,h=7.2,w=3.2,d=2.6; _shadow(x-.3,y-.3,w+.6,d+.6,.9);
+  let s='';
+  [[0,0],[w-p,0],[0,d-p],[w-p,d-p]].forEach(([a,b])=>s+=_box(x+a,y+b,0,p,p,h,'#3a3d42'));
+  s+=_box(x,y,h-.3,w,p,.3,'#3a3d42')+_box(x,y+d-p,h-.3,w,p,.3,'#3a3d42')+_box(x,y+1.1,0,w,.4,.12,'#2a2c30');
+  // barre et disques
+  const by=y+d*.45, bz=3.9;
+  s+=_cyl(x-1.5,by,bz,.09,w+3,'x','#c9ccd1',{noCap:true});
+  s+=_plate(x-1.25,by,bz,.95,IC_G)+_plate(x-.85,by,bz,.75,'#2b2d31');
+  s+=_plate(x+w+.6,by,bz,.75,'#2b2d31')+_plate(x+w+.98,by,bz,.95,IC_G);
   _it(x+y+w,s); }
 function _bench(x,y,rot){ let s='';
-  if(rot){ s+=_box(x+.3,y,0,.35,3.6,.9,IC_K)+_box(x,y,.9,1,3.6,.35,IC_R); }
-  else { s+=_box(x,y+.3,0,3.6,.35,.9,IC_K)+_box(x,y,.9,3.6,1,.35,IC_R); }
+  if(rot){ _shadow(x-.1,y,1.2,3.6); s+=_box(x+.35,y+.3,0,.3,.3,.85,'#4a4d52')+_box(x+.35,y+3,0,.3,.3,.85,'#4a4d52')+_box(x,y,.85,1,3.6,.38,IC_LEATHER,{round:2.4,topK:1.35}); }
+  else { _shadow(x,y-.1,3.6,1.2); s+=_box(x+.3,y+.35,0,.3,.3,.85,'#4a4d52')+_box(x+3,y+.35,0,.3,.3,.85,'#4a4d52')+_box(x,y,.85,3.6,1,.38,IC_LEATHER,{round:2.4,topK:1.35}); }
   _it(x+y+2,s); }
-function _dbRack(x,y,len){ let s=_box(x,y,0,len,1.2,1.4,IC_K);
-  for(let i=0;i<len/0.9-1;i++){ s+=_box(x+.4+i*.9,y+.15,1.4,.35,.9,.35,i%2?IC_M:IC_R); }
+function _dumbbell(x,y,z,col){ return _cyl(x,y,z,.24,.18,'y',col)+_cyl(x,y+.18,z,.07,.5,'y','#c9ccd1',{noCap:true})+_cyl(x,y+.68,z,.24,.18,'y',col); }
+function _dbRack(x,y,len){ _shadow(x,y,len,1.3);
+  let s=_box(x,y,0,len,1.2,.25,'#3a3d42')+_box(x,y+.15,.25,.18,.9,1.3,'#3a3d42')+_box(x+len-.18,y+.15,.25,.18,.9,1.3,'#3a3d42')+_box(x,y+.1,1.25,len,1,.12,'#4a4d52');
+  for(let i=0;i<Math.floor(len/.85)-1;i++){ const c=i%3===0?IC_G:'#2b2d31'; s+=_dumbbell(x+.55+i*.85,y+.12,1.62,c)+_dumbbell(x+.55+i*.85,y+.12,.62,'#2b2d31'); }
   _it(x+y+len/2,s); }
-function _treadmill(x,y){ let s=_box(x,y,0,1.6,4,.6,IC_K)+_box(x+.2,y+.3,.6,1.2,3.3,.08,'#3a3a40');
-  s+=_box(x,y,0,.2,.35,3,IC_M)+_box(x+1.4,y,0,.2,.35,3,IC_M)+_box(x,y-.1,2.8,1.6,.6,.45,IC_R);
+function _treadmill(x,y){ _shadow(x-.1,y,1.8,4.1);
+  let s=_box(x,y,0,1.6,4,.55,'#2a2c30',{round:1.4});
+  const a=_isoP(x+.2,y+.35,.56), b=_isoP(x+1.4,y+.35,.56), c=_isoP(x+1.4,y+3.8,.56), d=_isoP(x+.2,y+3.8,.56);
+  s+=`<polygon points="${a} ${b} ${c} ${d}" fill="#141518"/>`;
+  const m1=_isoP(x+.8,y+3.8,.57), m0=_isoP(x+.8,y+.35,.57);
+  s+=`<line class="iso-belt" x1="${_f1(m1[0])}" y1="${_f1(m1[1])}" x2="${_f1(m0[0])}" y2="${_f1(m0[1])}" stroke="rgba(255,255,255,.18)" stroke-width="7" stroke-dasharray="1.2 4"/>`;
+  s+=_cyl(x+.12,y+.15,0,.09,3,'z','#9aa0a8')+_cyl(x+1.48,y+.15,0,.09,3,'z','#9aa0a8')+_box(x-.05,y-.15,2.85,1.7,.7,.45,'#2a2c30',{round:1.2});
+  const sc=_isoPts([[x+.3,y-.15,3.0],[x+1.4,y-.15,3.0],[x+1.4,y-.15,3.25],[x+.3,y-.15,3.25]]);
+  s+=`<polygon class="iso-glow-scr" points="${sc}" fill="${IC_G}"/>`;
   _it(x+y+2,s); }
-function _bike(x,y){ let s=_box(x+.3,y+.5,0,.6,2.6,.25,IC_K)+_box(x+.45,y+.8,.25,.3,.3,2,IC_M)+_box(x+.25,y+.7,2.2,.7,.9,.2,IC_K)+_box(x+.45,y+2.4,.25,.3,.3,2.6,IC_M)+_box(x+.1,y+2.3,2.7,1,.4,.18,IC_R);
+function _bike(x,y){ _shadow(x,y+.4,1.2,2.9);
+  let s=_cyl(x+.6,y+.6,0,.12,2.4,'y','#2a2c30',{noCap:true});
+  s+=_cyl(x+.5,y+2.3,.6,.62,.2,'x','#2b2d31')+_disc(x+.71,y+2.3,.6,.28,'yz','#c9ccd1');
+  s+=_cyl(x+.6,y+.95,.2,.07,2,'z','#9aa0a8')+_box(x+.3,y+.75,2.2,.6,.95,.2,IC_LEATHER,{round:1.6})+_cyl(x+.6,y+2.35,.2,.07,2.6,'z','#9aa0a8')+_box(x+.1,y+2.25,2.75,1,.35,.14,'#3a3d42',{round:1});
   _it(x+y+1.5,s); }
-function _mat(x,y,w,d,col){ _it(x+y-2,_box(x,y,0,w,d,.12,col,{topK:1})); }
-function _roller(x,y){ _it(x+y,_box(x,y,0,2,.55,.55,'#4b5bdc')); }
-function _counter(x,y){ _it(x+y+3,_box(x,y,0,9,1.6,2.4,IC_K)+_box(x-.2,y-.2,2.4,9.4,2,.25,'#b45309')+_box(x+1,y+.3,2.65,.6,.6,.9,IC_W)+_box(x+2,y+.3,2.65,.5,.5,1.1,IC_R)+_box(x+6.5,y+.2,2.65,1.4,.9,.5,'#16a34a')); }
-function _stool(x,y){ _it(x+y,_box(x+.25,y+.25,0,.25,.25,2,IC_M)+_box(x,y,2,.8,.8,.25,IC_R)); }
-function _fridge(x,y){ _it(x+y+1,_box(x,y,0,2.4,1.4,5,'#d1d5db')+_box(x+.3,y+1.4,1,1.8,.05,3.6,'#7dd3fc',{stroke:false})); }
-function _scale(x,y){ _it(x+y,_box(x,y,0,1.6,1.6,.25,IC_W)+_box(x+.5,y+.1,.25,.6,.25,.12,'#38bdf8')); }
-function _desk(x,y,w,d){ _it(x+y+w/2,_box(x,y,0,w,d,2.4,'#f3f4f6')+_box(x-.15,y-.15,2.4,w+.3,d+.3,.18,IC_K)); }
-function _screen(x,y){ _it(x+y+.5,_box(x,y,2.6,.15,1.2,.9,IC_K)+_box(x+.05,y+.45,2.4,.1,.3,.25,IC_M)); }
-function _plant(x,y){ _it(x+y,_box(x,y,0,.9,.9,1,'#78350f')+_box(x-.2,y-.2,1,1.3,1.3,1.6,'#15803d')); }
-function _cabinet(x,y){ _it(x+y+1,_box(x,y,0,3,1.1,3.2,'#9ca3af')); }
-function _ball(x,y,col){ _it(x+y,_box(x,y,0,1.1,1.1,1.1,col)); }
+function _mat(x,y,w,d,col){ _it(x+y-2,_box(x,y,0,w,d,.1,col,{round:3,topK:1.06,edge:false})); }
+function _roller(x,y){ _shadow(x,y,2,.6,.7); _it(x+y,_cyl(x,y+.3,.3,.28,2,'x','#5865f2')); }
+function _shaker(x,y,z,col){ return _cyl(x,y,z,.18,.55,'z',col)+_cyl(x,y,z+.55,.12,.14,'z','#2a2c30'); }
+function _counter(x,y){ _shadow(x-.3,y-.3,9.6,2.2);
+  let s=_box(x,y,0,9,1.6,2.35,'#2a2c30')+_box(x-.2,y-.2,2.35,9.4,2,.22,IC_WOOD,{topK:1.2});
+  s+=_box(x+.4,y+1.6,.4,8.2,.02,.12,IC_G,{edge:false});
+  s+=_box(x+1,y+.3,2.57,.6,.6,.25,'#3a3d42')+_cyl(x+1.3,y+.6,2.82,.25,.75,'z','#cfe9ff')+_shaker(x+2.6,y+.6,2.57,IC_G)+_shaker(x+3.3,y+.8,2.57,'#e9e9e4')+_shaker(x+4,y+.6,2.57,'#2dd4bf');
+  _sphere(x+6.6,y+.7,2.57,.32,'#f59e0b'); s+=_sphere(x+6.6,y+.7,2.57,.32,'#f59e0b')+_sphere(x+7.2,y+.9,2.57,.3,'#ef4444')+_sphere(x+7.6,y+.5,2.57,.28,IC_G);
+  _it(x+y+3,s); }
+function _stool(x,y){ _shadow(x,y,.8,.8,.7); _it(x+y,_cyl(x+.4,y+.4,0,.3,.06,'z','#3a3d42')+_cyl(x+.4,y+.4,.06,.06,1.95,'z','#9aa0a8')+_cyl(x+.4,y+.4,2,.42,.22,'z',IC_LEATHER)); }
+function _fridge(x,y){ _shadow(x-.1,y,2.6,1.6);
+  let s=_box(x,y,0,2.4,1.4,5,'#d6d9de',{topK:1.05});
+  const g=_isoPts([[x+.25,y+1.41,.6],[x+2.15,y+1.41,.6],[x+2.15,y+1.41,4.7],[x+.25,y+1.41,4.7]]);
+  s+=`<polygon points="${g}" fill="#0f2b3a" opacity=".9"/>`;
+  for(let r=0;r<3;r++) for(let i=0;i<4;i++){ const c=[IC_G,'#2dd4bf','#f59e0b','#e9e9e4'][(i+r)%4]; s+=_cyl(x+.5+i*.45,y+1.3,1+r*1.25,.13,.75,'z',c); }
+  s+=`<polygon class="iso-glow-fr" points="${g}" fill="#bfe9ff" opacity=".12"/>`;
+  _it(x+y+1,s); }
+function _scale(x,y){ _shadow(x,y,1.6,1.6,.6); _it(x+y,_box(x,y,0,1.6,1.6,.18,IC_W,{round:2})+_box(x+.5,y+.12,.18,.6,.25,.04,'#38bdf8',{edge:false})); }
+function _desk(x,y,w,d){ _shadow(x-.2,y-.2,w+.4,d+.4); _it(x+y+w/2,_box(x,y,0,w,d,2.35,'#2f3236')+_box(x-.15,y-.15,2.35,w+.3,d+.3,.18,IC_WOOD,{topK:1.2})+_box(x+.2,y+d,.3,w-.4,.02,.1,IC_G,{edge:false})); }
+function _screen(x,y){ _it(x+y+.5,_box(x+.05,y+.45,2.4,.1,.3,.25,'#3a3d42')+_box(x,y,2.65,.12,1.2,.85,'#1b1c1f')+`<polygon class="iso-glow-scr" points="${_isoPts([[x+.13,y+.08,2.72],[x+.13,y+1.12,2.72],[x+.13,y+1.12,3.43],[x+.13,y+.08,3.43]])}" fill="#38bdf8"/>`); }
+function _plant(x,y,big){ const k=big?1.3:1; _shadow(x-.2,y-.2,1.4*k,1.4*k,.7);
+  let s=_cyl(x+.45,y+.45,0,.42*k,.9*k,'z','#5b4636');
+  const [cx,cy]=_isoP(x+.45,y+.45,.9*k);
+  let f=''; [[0,0,1.05,'#2f7d3a'],[-.35,.25,.8,'#3c9a48'],[.35,-.2,.8,'#358c41'],[0,-.1,1.6,'#46ad52'],[-.25,.3,1.45,'#2f7d3a'],[.3,.15,2.05,'#3c9a48']].forEach(([a,b,h,c])=>f+=_sphere(x+.45+a*k,y+.45+b*k,(.75+h*.55)*k,.5*k,c));
+  s+=`<g class="iso-sway" style="transform-origin:${_f1(cx)}px ${_f1(cy)}px">${f}</g>`;
+  _it(x+y,s); }
+function _cabinet(x,y){ _shadow(x,y,3,1.2); _it(x+y+1,_box(x,y,0,3,1.1,3.2,'#3a3d42')+_box(x+.2,y+1.1,1.9,2.6,.02,.08,IC_G,{edge:false})+_box(x+.2,y+1.1,.6,2.6,.02,.08,'#9aa0a8',{edge:false})); }
+function _ball(x,y,col){ _shadow(x+.1,y+.1,.9,.9,.8); _it(x+y,_sphere(x+.55,y+.55,0,.55,col)); }
+function _kb(x,y,col){ _shadow(x,y,.6,.6,.6); const [cx,cy]=_isoP(x+.3,y+.3,.75);
+  _it(x+y,_sphere(x+.3,y+.3,0,.36,col)+`<path d="M${_f1(cx-4)} ${_f1(cy+1)} Q${_f1(cx)} ${_f1(cy-8)} ${_f1(cx+4)} ${_f1(cy+1)}" fill="none" stroke="${_shade(col,.8)}" stroke-width="1.8" stroke-linecap="round"/>`); }
+function _lamp(x,y,len){ // suspensions au-dessus du bar
+  const top=_isoP(x,y,ISO_H), b=_isoP(x,y,ISO_H-len), [gx,gy]=_isoP(x,y,0);
+  return `<line x1="${_f1(top[0])}" y1="${_f1(top[1])}" x2="${_f1(b[0])}" y2="${_f1(b[1])}" stroke="#55585e" stroke-width=".6"/>`
+    +`<path d="M${_f1(b[0]-5)} ${_f1(b[1]+5)} L${_f1(b[0]-2)} ${_f1(b[1])} L${_f1(b[0]+2)} ${_f1(b[1])} L${_f1(b[0]+5)} ${_f1(b[1]+5)} Z" fill="#1b1c1f"/>`
+    +`<ellipse class="iso-lampglow" cx="${_f1(b[0])}" cy="${_f1(b[1]+6)}" rx="9" ry="5" fill="url(#iso-lamp)"/>`;
+}
 // Espaces (coordonnées au sol, en unités de salle 40 × 30)
 const ISO_W=40, ISO_D=30, ISO_H=8;
 const ISO_ZONES={
@@ -7854,10 +7951,12 @@ const ISO_ZONES={
   mental:{x:0,y:17,w:12,d:13,name:'Studio',col:'#f59e0b'},
   appli:{x:14,y:22,w:11,d:8,name:'Accueil',col:'#e5e7eb'}
 };
+let _ISO_SHADOWS='';
 function _isoScene(){
-  _ISO_ITEMS.length=0;
+  _ISO_ITEMS.length=0; _ISO_SH.length=0;
   // Plateau muscu
-  _rack(1.2,1.2); _rack(6.4,1.2); _dbRack(11.2,.6,5.2); _bench(2,8,1); _bench(6,8,1); _bench(10.5,7.5,0); _bench(10.5,11.5,0); _mat(1,12.2,5,2.2,'#1f2937');
+  _rack(1.2,1.2); _rack(6.4,1.2); _dbRack(11.2,.6,5.2); _bench(2,8,1); _bench(6,8,1); _bench(10.5,7.5,0); _bench(10.5,11.5,0);
+  _kb(14.6,9.4,'#2b2d31'); _kb(15.4,9.8,IC_G); _kb(14.9,10.6,'#2b2d31');
   // Coin pesée
   _scale(19.5,1.5); _cabinet(22.4,.4); _screen(18.2,4.5);
   // Bar
@@ -7865,22 +7964,78 @@ function _isoScene(){
   // Cardio (décor)
   [18.5,21,23.5].forEach(a=>_treadmill(a,10.5)); _bike(27.5,11); _bike(30,11); _bike(32.5,11);
   // Studio
-  _mat(1.2,19.5,2.2,5,'#f59e0b'); _mat(4.4,19.5,2.2,5,'#fbbf24'); _mat(7.6,19.5,2.2,5,'#f59e0b'); _ball(2,26.4,'#a855f7'); _ball(5,26.6,'#2dd4bf'); _ball(8.2,26.4,'#3b82f6');
+  _mat(1.2,19.5,2.2,5,'#f59e0b'); _mat(4.4,19.5,2.2,5,'#d9a441'); _mat(7.6,19.5,2.2,5,'#f59e0b'); _ball(2,26.4,'#a855f7'); _ball(5,26.6,'#2dd4bf'); _ball(8.2,26.4,'#3b82f6'); _plant(10.6,17.6,true);
   // Accueil
   _desk(16,24,6,1.6); _desk(16,25.6,1.6,3); _plant(23.5,27.5); _screen(16.2,24.6);
   // Récup
-  [28.5,31.6,34.7].forEach(a=>_mat(a,20.5,2.4,5.6,'#4f46e5')); _roller(28.8,27.4); _roller(32,27.4); _roller(35.2,27.4); _ball(38.2,22,'#818cf8');
-  return _ISO_ITEMS.sort((a,b)=>a[0]-b[0]).map((it,i)=>`<g class="iso-it" style="--k:${i}">${it[1]}</g>`).join('');
+  [28.5,31.6,34.7].forEach(a=>_mat(a,20.5,2.4,5.6,'#5865f2')); _roller(28.8,27.4); _roller(32,27.4); _roller(35.2,27.4); _ball(38.2,22,'#818cf8'); _plant(38.4,27.6);
+  _ISO_SHADOWS=_ISO_SH.join('');
+  return _ISO_ITEMS.sort((a,b)=>a[0]-b[0]).map((it,i)=>`<g class="iso-it" style="--k:${i}">${it[1]}</g>`).join('')
+    +`<g class="iso-lamps">${_lamp(30.6,2.2,3)}${_lamp(33.6,2.2,3)}${_lamp(36.6,2.2,3)}</g>`;
 }
+// Parquet en lames décalées, sol caoutchouc sur le plateau, murs éclairés, fenêtres et faisceaux de lumière
 function _isoRoom(){
-  let s=`<polygon class="iso-floor" points="${_isoPts([[0,0,0],[ISO_W,0,0],[ISO_W,ISO_D,0],[0,ISO_D,0]])}"/>`;
-  for(let y=1.2;y<ISO_D;y+=1.2) s+=`<polyline class="iso-plank" points="${_isoPts([[0,y,0],[ISO_W,y,0]])}"/>`;
-  s+=_box(-.6,-.6,0,.6,ISO_D+.6,ISO_H,'#c7c9cf',{stroke:false})+_box(0,-.6,0,ISO_W,.6,ISO_H,'#d9dbe0',{stroke:false});
-  // miroir + logo au mur
-  s+=`<polygon points="${_isoPts([[1,0,1.2],[16,0,1.2],[16,0,5.6],[1,0,5.6]])}" fill="#bfdbfe" opacity=".55"/>`;
-  s+=`<polygon points="${_isoPts([[0,3,2],[0,10,2],[0,10,5.5],[0,3,5.5]])}" fill="${IC_R}" opacity=".9"/>`;
+  let s=`<polygon points="${_isoPts([[0,0,0],[ISO_W,0,0],[ISO_W,ISO_D,0],[0,ISO_D,0]])}" fill="url(#iso-wood)"/>`;
+  // lames
+  let seed=7; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  for(let y=0;y<ISO_D;y+=1.2){ let x=-rnd()*3;
+    while(x<ISO_W){ const L=3+rnd()*5, x0=Math.max(0,x), x1=Math.min(ISO_W,x+L);
+      if(x1>x0){ const k=.9+rnd()*.2; s+=`<polygon points="${_isoPts([[x0,y,0],[x1,y,0],[x1,y+1.2,0],[x0,y+1.2,0]])}" fill="#000" opacity="${(Math.abs(1-k)*1.6).toFixed(3)}"/>`;
+        s+=`<polyline points="${_isoPts([[x1,y,0],[x1,y+1.2,0]])}" stroke="rgba(60,40,25,.25)" stroke-width=".5"/>`; }
+      x+=L; }
+    s+=`<polyline points="${_isoPts([[0,y,0],[ISO_W,y,0]])}" stroke="rgba(60,40,25,.28)" stroke-width=".55"/>`; }
+  // sol caoutchouc du plateau muscu
+  s+=`<polygon points="${_isoPts([[.3,.3,.01],[16.7,.3,.01],[16.7,14.7,.01],[.3,14.7,.01]])}" fill="#26282c"/>`;
+  for(let i=1;i<16;i+=2) s+=`<polyline points="${_isoPts([[.3+i,.3,.02],[.3+i,14.7,.02]])}" stroke="rgba(255,255,255,.05)" stroke-width=".6"/>`;
+  for(let j=1;j<14;j+=2) s+=`<polyline points="${_isoPts([[.3,.3+j,.02],[16.7,.3+j,.02]])}" stroke="rgba(255,255,255,.05)" stroke-width=".6"/>`;
+  // murs
+  s+=`<polygon points="${_isoPts([[-.6,-.6,0],[-.6,ISO_D,0],[-.6,ISO_D,ISO_H],[-.6,-.6,ISO_H]])}" fill="url(#iso-wallL)"/>`;
+  s+=`<polygon points="${_isoPts([[-.6,-.6,0],[ISO_W,-.6,0],[ISO_W,-.6,ISO_H],[-.6,-.6,ISO_H]])}" fill="url(#iso-wallB)"/>`;
+  s+=`<polygon points="${_isoPts([[0,0,0],[0,ISO_D,0],[0,ISO_D,ISO_H],[0,0,ISO_H]])}" fill="url(#iso-wallL)"/>`;
+  s+=`<polygon points="${_isoPts([[0,0,0],[ISO_W,0,0],[ISO_W,0,ISO_H],[0,0,ISO_H]])}" fill="url(#iso-wallB)"/>`;
+  // plinthes + ombre au pied des murs
+  s+=`<polygon points="${_isoPts([[0,0,0],[ISO_W,0,0],[ISO_W,0,.35],[0,0,.35]])}" fill="#2a2c30"/><polygon points="${_isoPts([[0,0,0],[0,ISO_D,0],[0,ISO_D,.35],[0,0,.35]])}" fill="#23252a"/>`;
+  s+=`<polygon points="${_isoPts([[0,0,0],[ISO_W,0,0],[ISO_W,1.6,0],[0,1.6,0]])}" fill="url(#iso-aoB)"/><polygon points="${_isoPts([[0,0,0],[1.6,0,0],[1.6,ISO_D,0],[0,ISO_D,0]])}" fill="url(#iso-aoL)"/>`;
+  // grand miroir du plateau
+  s+=`<polygon points="${_isoPts([[1,0,1],[16,0,1],[16,0,5.8],[1,0,5.8]])}" fill="url(#iso-mirror)"/>`;
+  s+=`<polygon class="iso-sheen" points="${_isoPts([[3,0,1],[4.6,0,1],[7.2,0,5.8],[5.6,0,5.8]])}" fill="#fff" opacity=".08"/>`;
+  // fenêtres
+  [[18,25.5],[27,39]].forEach(([a,b])=>{
+    s+=`<polygon points="${_isoPts([[a,0,2.2],[b,0,2.2],[b,0,6.8],[a,0,6.8]])}" fill="url(#iso-sky)"/>`;
+    for(let m=a;m<=b;m+=(b-a)/3) s+=`<polyline points="${_isoPts([[m,0,2.2],[m,0,6.8]])}" stroke="#1b1c1f" stroke-width="1.1"/>`;
+    s+=`<polyline points="${_isoPts([[a,0,4.5],[b,0,4.5]])}" stroke="#1b1c1f" stroke-width="1"/>`;
+  });
+  // logo sur le mur de gauche (lisible depuis la salle)
+  const [lx,ly]=_isoP(0,10.5,6.2), sc=.06;
+  s+=`<g transform="matrix(${(-_V.Y[0]*sc).toFixed(3)} ${(-_V.Y[1]*sc).toFixed(3)} 0 ${(ISO_S*sc).toFixed(3)} ${_f1(lx)} ${_f1(ly)})" opacity=".95">
+    <mask id="iso-lm" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><rect x="38.52" y="42.96" width="30" height="16" fill="#000"/></mask>
+    <path d="M20 16 H50 A21 21 0 0 1 50 58 H35 V84 H20 Z M35 30 V44 H49 A7 7 0 0 0 49 30 Z" fill="#f5f5f2" fill-rule="evenodd" transform="translate(24 20) scale(0.62)"/>
+    <path d="M52.52 52.24 C60.52 64.24 84.41 74.74 72.94 82.77 A40 40 0 1 1 80.64 24.29" fill="none" stroke="${IC_G}" stroke-width="10" stroke-linejoin="round" mask="url(#iso-lm)"/></g>`;
   return s;
 }
+// Faisceaux de lumière des fenêtres et poussière en suspension (au-dessus du sol, sous le matériel)
+function _isoLight(){
+  let s='';
+  [[18,25.5],[27,39]].forEach(([a,b])=>{
+    s+=`<polygon class="iso-beam" points="${_isoPts([[a,0,6.8],[b,0,6.8],[b-1.5,9,0],[a-4,9,0]])}" fill="url(#iso-beam)"/>`;
+  });
+  for(let i=0;i<14;i++){ const x=19+((i*37)%20), y=1+((i*53)%7), z=1+((i*29)%5); const [px,py]=_isoP(x,y,z);
+    s+=`<circle class="iso-dust" cx="${_f1(px)}" cy="${_f1(py)}" r="${(.5+(i%3)*.25).toFixed(2)}" fill="#fff" style="--d:${(i*.7)%6}s;--t:${7+(i%4)*2}s"/>`; }
+  return s;
+}
+function _isoDefs(k){
+  return `<linearGradient id="iso-wood" gradientUnits="userSpaceOnUse" x1="${_f1(_isoP(0,0,0)[0])}" y1="${_f1(_isoP(0,0,0)[1])}" x2="${_f1(_isoP(ISO_W,ISO_D,0)[0])}" y2="${_f1(_isoP(ISO_W,ISO_D,0)[1])}"><stop offset="0" stop-color="#d8b48a"/><stop offset=".55" stop-color="#c49b70"/><stop offset="1" stop-color="#a97d55"/></linearGradient>
+    <linearGradient id="iso-wallB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d42"/><stop offset="1" stop-color="#4b4f55"/></linearGradient>
+    <linearGradient id="iso-wallL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2f33"/><stop offset="1" stop-color="#3a3d42"/></linearGradient>
+    <linearGradient id="iso-aoB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <linearGradient id="iso-aoL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <linearGradient id="iso-mirror" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fb4c9"/><stop offset=".5" stop-color="#5f7184"/><stop offset="1" stop-color="#8ea3b8"/></linearGradient>
+    <linearGradient id="iso-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc3ec"/><stop offset=".7" stop-color="#d7ecfa"/><stop offset="1" stop-color="#fff4dc"/></linearGradient>
+    <linearGradient id="iso-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc" stop-opacity=".0"/><stop offset=".35" stop-color="#fff6dc" stop-opacity=".42"/><stop offset="1" stop-color="#fff6dc" stop-opacity=".05"/></linearGradient>
+    <radialGradient id="iso-lamp"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>
+    <filter id="iso-soft-${k}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>`;
+}
+
 function _isoZoneShape(id,z,isCoach,n){
   const pts=_isoPts([[z.x,z.y,.05],[z.x+z.w,z.y,.05],[z.x+z.w,z.y+z.d,.05],[z.x,z.y+z.d,.05]]);
   const [lx,ly]=_isoP(z.x+z.w*(z.lx||.5),z.y+z.d*(z.ly||.5),0), off=!n&&!isCoach, cat=_resCatOf(id);
@@ -7899,15 +8054,18 @@ const ISO_VB0=(()=>{ const a=_isoP(0,ISO_D,0),b=_isoP(ISO_W,0,0),c=_isoP(0,0,ISO
 function _gymPlanHTML(isCoach){
   const k=isCoach?'c':'u', cnt=_gpCount(isCoach);
   const shapes=Object.entries(ISO_ZONES).map(([id,z])=>_isoZoneShape(id,z,isCoach,cnt[id]||0));
+  const _scene=_isoScene(), _room=_isoRoom();
   return `<div class="gp" id="gp-${k}">
     <div class="gp-top"><div class="gp-hint" id="gp-hint-${k}">Touche un espace de la salle</div>
       <button type="button" class="gp-back" id="gp-back-${k}" onclick="gpCloseZone(${isCoach})" hidden>${_icSvg('arrow')} Toute la salle</button></div>
     <div class="gp-stage iso-stage">
       <svg class="gp-svg iso-svg" id="gp-svg-${k}" viewBox="${ISO_VB0.map(v=>v.toFixed(1)).join(' ')}" role="group" aria-label="Plan de la salle en 3D" data-coach="${isCoach?1:0}">
-        <defs><filter id="iso-glow-${k}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
-        <g class="iso-room">${_isoRoom()}</g>
+        <defs><filter id="iso-glow-${k}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${_isoDefs(k)}${_sphDefs()}</defs>
+        <g class="iso-room">${_room}</g>
+        <g class="iso-shadows" filter="url(#iso-soft-${k})">${_ISO_SHADOWS}</g>
+        <g class="iso-light">${_isoLight()}</g>
         <g class="iso-zones" style="filter:url(#iso-glow-${k})">${shapes.map(s=>s.floor).join('')}</g>
-        <g class="iso-items">${_isoScene()}</g>
+        <g class="iso-items">${_scene}</g>
       </svg>
       <div class="iso-tags">${shapes.map(s=>s.label).join('')}</div>
       <div class="gp-rack iso-sheet" id="gp-rack-${k}" hidden onclick="if(event.target===this)gpCloseZone(${isCoach})"></div>
