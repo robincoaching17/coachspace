@@ -8463,7 +8463,7 @@ function _g3dBuild(k,stage,svg,{T,RoundedBoxGeometry,RoomEnvironment}){
   st.lamps=lamps; st.plants=plants; st.beams=beams; st.beltTex=beltTex; st.dust=dust; st.dph=dph;
   // ── Caméra, rendu, interactions ──
   const ray=new T.Raycaster(), v2=new T.Vector2();
-  function size(){ const r=stage.getBoundingClientRect(); if(!r.width) return; renderer.setSize(r.width,r.height,false); cam.aspect=r.width/r.height; cam.updateProjectionMatrix(); st.W=r.width; st.H=r.height; st.fit=Math.max(1.12,1.72/cam.aspect); }
+  function size(){ const r=stage.getBoundingClientRect(); if(!r.width) return; renderer.setSize(r.width,r.height,false); cam.aspect=r.width/r.height; cam.updateProjectionMatrix(); st.W=r.width; st.H=r.height; st.fit=Math.max(1.12,1.5/cam.aspect); }
   st.size=size; size(); if(window.ResizeObserver) new ResizeObserver(size).observe(stage);
   function placeCam(t){
     const sway=st.reduce?0:Math.sin(t*.00035)*.018;
