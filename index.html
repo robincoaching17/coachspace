@@ -8510,29 +8510,47 @@ function _g3dBuild(k,stage,svg,{T,RoundedBoxGeometry,RoomEnvironment}){
   }
   requestAnimationFrame(frame);
   // déplacement / zoom / sélection
-  const P=new Map(); let moved=0, start=null, pinch=null;
+  const P=new Map(); let moved=0, base=null;
   const pick=(cx,cy)=>{ const r=cv.getBoundingClientRect(); v2.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1); ray.setFromCamera(v2,cam); const h=ray.intersectObjects(zoneGroup.children.filter(o=>o.userData.zone),false)[0]; return h&&h.object.userData.zone; };
-  cv.addEventListener('pointerdown',e=>{ P.set(e.pointerId,[e.clientX,e.clientY]); moved=0; start={x:e.clientX,y:e.clientY,t:st.tTarget.clone()};
-    if(P.size===2){ const [a,b]=[...P.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),z:st.tZoom}; } });
+  const ZMIN=.75, ZMAX=3.4, plane=new T.Plane(new T.Vector3(0,1,0),0), hitV=new T.Vector3();
+  // point du sol sous l'écran (cx, cy)
+  const ground=(cx,cy)=>{ const r=cv.getBoundingClientRect(); v2.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1); ray.setFromCamera(v2,cam); return ray.ray.intersectPlane(plane,hitV)?hitV.clone():null; };
+  // plus on zoome, plus on peut s'éloigner du centre ; au zoom de départ, la salle reste centrée
+  const clampT=()=>{ const f=Math.max(0,1-1/st.tZoom), mx=19*f, mz=14*f;
+    st.tTarget.x=Math.max(20-mx,Math.min(20+mx,st.tTarget.x)); st.tTarget.z=Math.max(15-mz,Math.min(15+mz,st.tTarget.z)); st.tTarget.y=0; };
+  st.clampT=clampT;
+  // zoom centré sur un point de l'écran : ce point reste sous le doigt / la souris
+  const zoomAt=(f,cx,cy)=>{ const z0=st.tZoom, z1=Math.max(ZMIN,Math.min(ZMAX,z0*f)); if(z1===z0) return;
+    const p=cx==null?null:ground(cx,cy);
+    if(p){ const k=z0/z1; st.tTarget.x=p.x+(st.tTarget.x-p.x)*k; st.tTarget.z=p.z+(st.tTarget.z-p.z)*k; }
+    st.tZoom=z1; clampT(); };
+  st.zoomAt=zoomAt;
+  // repère du geste : recalculé à chaque doigt posé ou levé (évite les sauts)
+  const rebase=()=>{ const pts=[...P.values()]; if(!pts.length){ base=null; return; }
+    const cx=pts.reduce((a,p)=>a+p[0],0)/pts.length, cy=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+    base={cx,cy,t:st.tTarget.clone(),z:st.tZoom,d:pts.length>1?Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]):0}; };
+  cv.addEventListener('pointerdown',e=>{ try{cv.setPointerCapture(e.pointerId)}catch(_){} P.set(e.pointerId,[e.clientX,e.clientY]); moved=P.size===1?0:99; rebase(); });
   cv.addEventListener('pointermove',e=>{
     if(!P.has(e.pointerId)){ const z=pick(e.clientX,e.clientY); if(z!==st.hot){ st.hot=z||null; cv.style.cursor=z?'pointer':'grab'; } return; }
-    P.set(e.pointerId,[e.clientX,e.clientY]);
-    if(P.size===2&&pinch){ const [a,b]=[...P.values()]; st.tZoom=Math.max(.6,Math.min(3.2,pinch.z*Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d)); moved=99; return; }
-    const dx=e.clientX-start.x, dy=e.clientY-start.y; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
-    if(moved>6){ const s=(BASE*st.fit/st.zoom)*.9/st.H; const right=new T.Vector3(1,0,-1).normalize(), fwd=new T.Vector3(-1,0,-1).normalize();
-      st.tTarget.copy(start.t).addScaledVector(right,-dx*s).addScaledVector(fwd,-dy*s*1.6);
-      st.tTarget.x=Math.max(2,Math.min(38,st.tTarget.x)); st.tTarget.z=Math.max(2,Math.min(28,st.tTarget.z)); cv.style.cursor='grabbing'; } });
-  const up=e=>{ P.delete(e.pointerId); if(P.size<2) pinch=null; cv.style.cursor='grab'; };
-  cv.addEventListener('pointerup',e=>{ const wasTap=moved<=6&&P.size===1; up(e);
+    P.set(e.pointerId,[e.clientX,e.clientY]); if(!base) return;
+    const pts=[...P.values()], cx=pts.reduce((a,p)=>a+p[0],0)/pts.length, cy=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+    st.tTarget.copy(base.t); st.tZoom=base.z;
+    if(pts.length>1&&base.d){ const d=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]); zoomAt(d/base.d,base.cx,base.cy); }
+    const dx=cx-base.cx, dy=cy-base.cy; moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));
+    if(moved>6){ const s=(BASE*st.fit/st.tZoom)*.9/st.H; const right=new T.Vector3(1,0,-1).normalize(), fwd=new T.Vector3(-1,0,-1).normalize();
+      st.tTarget.addScaledVector(right,-dx*s).addScaledVector(fwd,-dy*s*1.6); clampT(); if(pts.length===1) cv.style.cursor='grabbing'; } });
+  const up=e=>{ if(!P.has(e.pointerId)) return; P.delete(e.pointerId); rebase(); cv.style.cursor='grab'; };
+  cv.addEventListener('pointerup',e=>{ const wasTap=moved<=6&&P.size===1&&P.has(e.pointerId); up(e);
     if(wasTap){ const z=pick(e.clientX,e.clientY); if(z){ const tag=stage.querySelector(`.iso-tag[data-z="${z}"]`); if(!tag||!tag.disabled) gpOpenZone(z,svg.dataset.coach==='1'); } } });
-  cv.addEventListener('pointercancel',up); cv.addEventListener('pointerleave',e=>{ up(e); st.hot=null; });
-  cv.addEventListener('wheel',e=>{ e.preventDefault(); st.tZoom=Math.max(.6,Math.min(3.2,st.tZoom*(e.deltaY<0?1.12:1/1.12))); },{passive:false});
+  cv.addEventListener('pointercancel',up); cv.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse'){ up(e); st.hot=null; } });
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); const dy=Math.max(-240,Math.min(240,e.deltaMode===1?e.deltaY*16:e.deltaY));
+    zoomAt(Math.exp(-dy*.0015),e.clientX,e.clientY); },{passive:false});
   stage.querySelectorAll('.iso-tag').forEach(t=>{ t.addEventListener('pointerenter',()=>st.hot=t.dataset.z); t.addEventListener('pointerleave',()=>st.hot=null); });
 }
 // Les commandes existantes pilotent la 3D quand elle est active
 (function(){
   const _oz=isoZoom, _or=isoReset, _oo=gpOpenZone, _oc=gpCloseZone, _ol=_isoLayout, _ob=_isoBind;
-  isoZoom=function(k,f,cx,cy){ const s=_G3D[k]; if(s){ s.tZoom=Math.max(.6,Math.min(3.2,s.tZoom*f)); return; } return _oz(k,f,cx,cy); };
+  isoZoom=function(k,f,cx,cy){ const s=_G3D[k]; if(s){ s.zoomAt(f); return; } return _oz(k,f,cx,cy); };
   isoReset=function(k){ const s=_G3D[k]; if(s){ s.tZoom=1; s.tTarget.set(20,0,15); return; } return _or(k); };
   gpOpenZone=function(id,isCoach){ _oo(id,isCoach); const s=_G3D[isCoach?'c':'u']; if(s){ const z=ISO_ZONES[id]; s.sel=id; s._frozen=false; s.tTarget.set(z.x+z.w/2,0,z.y+z.d/2); s.tZoom=1.7; } };
   gpCloseZone=function(isCoach){ _oc(isCoach); const s=_G3D[isCoach?'c':'u']; if(s){ s.sel=null; s._frozen=false; s.tZoom=1; s.tTarget.set(20,0,15); } };
