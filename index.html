@@ -1311,23 +1311,26 @@ body.light-theme .iso-card{background:rgba(255,255,255,.9)}
 .rk3-rf::before{content:'';position:absolute;left:8px;right:8px;top:2px;height:1px;background:color-mix(in srgb,var(--zc) 70%,transparent);opacity:.7}
 .rk3-items{position:relative;display:grid;grid-template-columns:repeat(var(--per),1fr);gap:6px;align-items:end;z-index:1}
 .rk3 .rk3-db{position:relative;display:block;padding:0 0 14px;margin:0;border:0;background:none!important;border-radius:0;cursor:pointer;color:inherit;font:inherit;outline:none;-webkit-tap-highlight-color:transparent}
-.rk3-lift{position:relative;display:block;width:var(--pw,110px);height:var(--pw,110px);margin:0 auto;transition:transform .42s cubic-bezier(.3,1.35,.45,1);transform-origin:50% 70%;z-index:1}
+.rk3-lift{position:relative;display:block;width:var(--pw,140px);height:var(--ph,130px);margin:0 auto;transition:transform .42s cubic-bezier(.3,1.35,.45,1);transform-origin:50% 70%;z-index:1}
 .rk3-back{position:absolute;top:-9%;right:9%;bottom:18%;left:9%;opacity:.95}
 .rk3-back svg,.rk3-face svg{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
-.rk3-face{position:absolute;top:6%;right:2%;bottom:0;left:2%;display:flex;align-items:center;justify-content:center}
-.rk3-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:70%;height:70%;padding:2px;text-align:center}
-.rk3-tt{font-family:'Oswald',sans-serif;font-weight:600;font-size:11px;line-height:1.1;letter-spacing:.35px;text-transform:uppercase;text-align:center;color:#f1f0ea;text-shadow:0 1px 0 #000,0 -1px 0 rgba(255,255,255,.08);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;word-break:normal;hyphens:none}
-.rk3-tt.rk3-long{font-size:9.6px}.rk3-tt.rk3-xl{font-size:8.6px;letter-spacing:.1px}
+.rk3-img{position:absolute;top:0;left:0;width:100%;height:100%;display:block;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 8px 7px rgba(0,0,0,.5))}
+/* face du disque avant (repérée sur le rendu 3D) : le titre suit son inclinaison */
+.rk3-face{position:absolute;left:8.3%;top:34.3%;width:49.3%;height:56%;display:flex;align-items:center;justify-content:center;transform:perspective(320px) rotateY(-24deg) rotateX(14deg);transform-origin:50% 50%}
+.rk3-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:76%;height:78%;padding:0;text-align:center}
+.rk3-tt{font-family:'Oswald',sans-serif;font-weight:600;font-size:var(--fs,11px);line-height:1.1;letter-spacing:.35px;text-transform:uppercase;text-align:center;color:#f1f0ea;text-shadow:0 1px 0 #000,0 -1px 0 rgba(255,255,255,.08);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:normal;word-break:normal;hyphens:none}
+.rk3-tt.rk3-cut{overflow-wrap:anywhere}
+.rk3-tt.rk3-long{font-size:calc(var(--fs,11px)*.86)}.rk3-tt.rk3-xl{font-size:calc(var(--fs,11px)*.74);letter-spacing:.1px}
 .rk3-mn{margin-top:3px;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:color-mix(in srgb,var(--zc) 85%,#fff)}
 .rk3-plus{color:var(--zc)}.rk3-plus .ei-ic{width:26px;height:26px}
 
-.rk3-cradle{position:absolute;left:50%;bottom:6px;width:62%;height:16px;transform:translateX(-50%);z-index:0;
+.rk3-cradle{position:absolute;left:36%;bottom:6px;width:46%;height:16px;transform:translateX(-50%);z-index:0;
   background:linear-gradient(to top right,transparent 46%,#5a5f66 47%,#33363b 56%,transparent 57%) left/50% 100% no-repeat,linear-gradient(to top left,transparent 46%,#5a5f66 47%,#33363b 56%,transparent 57%) right/50% 100% no-repeat}
-.rk3-shadow{position:absolute;left:50%;bottom:9px;width:64%;height:10px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.55);filter:blur(4px);transition:transform .42s,opacity .42s;z-index:0}
+.rk3-shadow{position:absolute;left:52%;bottom:9px;width:86%;height:10px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.55);filter:blur(4px);transition:transform .42s,opacity .42s;z-index:0}
 .rk3-db .rl-new{position:absolute;top:-4px;right:-2px;z-index:3}
-.rk3-db.rk-empty .rk3-face{opacity:.55}
+.rk3-db.rk-empty .rk3-lift{opacity:.55}
 .rk3-db:hover .rk3-lift,.rk3-db:focus-visible .rk3-lift{transform:translateY(-6px) rotate(-2deg)}
-.rk3-db:focus-visible .rk3-face svg{filter:drop-shadow(0 0 3px #fff)}
+.rk3-db:focus-visible .rk3-img{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 8px 7px rgba(0,0,0,.5))}
 .rk3-db.rk3-grab .rk3-lift{transform:translateY(-40px) scale(1.14) rotate(-7deg);transition:transform .38s cubic-bezier(.2,.9,.3,1.25);filter:drop-shadow(0 22px 14px rgba(0,0,0,.55))}
 .rk3-db.rk3-grab .rk3-shadow{transform:translateX(-50%) scale(.55);opacity:.35}
 .rk3-db.rk3-drop .rk3-lift{animation:rk3Drop .62s cubic-bezier(.3,1,.4,1)}
@@ -1352,7 +1355,7 @@ body.light-theme .iso-card{background:rgba(255,255,255,.9)}
 .rd-body li::marker{color:var(--zc)}
 .rd-body .rd-key{background:color-mix(in srgb,var(--zc) 12%,transparent);border-color:color-mix(in srgb,var(--zc) 35%,transparent)}
 .rd-body .rd-key-l{color:color-mix(in srgb,var(--zc) 85%,var(--text))}
-@media(max-width:420px){.rk3{padding:6px 14px 22px}.rk3-tt{font-size:10.2px}.rk3-tt.rk3-long{font-size:9px}.rk3-tt.rk3-xl{font-size:8.2px}.rd-hero{padding:14px;gap:12px}.rd-plate{width:52px;height:52px}}
+@media(max-width:420px){.rk3{padding:6px 14px 22px}.rd-hero{padding:14px;gap:12px}.rd-plate{width:52px;height:52px}}
 @media(prefers-reduced-motion:reduce){.rk3-lift,.rk3-shadow{transition:none!important}.rk-in .rk3-tier,.rk-in .rk3 .rk3-db,.rk3-db.rk3-drop .rk3-lift{animation:none!important}}
 
 .iso-card .rk-bar{top:62px;left:8px;right:8px}
@@ -7795,7 +7798,8 @@ function openResFiche(id,anchor,fromEl){
   if(plate&&!_RM()&&sheet.animate){
     const b=fromEl.getBoundingClientRect(), cx=b.left+b.width/2, cy=b.top+b.height/2, R=Math.hypot(Math.max(cx,window.innerWidth-cx),Math.max(cy,window.innerHeight-cy));
     // la tête de l'haltère vient vers soi en tournant, puis s'ouvre sur la fiche
-    const fly=fromEl.cloneNode(true); fly.classList.add('rd-fly'); Object.assign(fly.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'}); ov.appendChild(fly);
+    const src=fromEl.closest('.rk3-lift')||fromEl, sb=src.getBoundingClientRect();
+    const fly=src.cloneNode(true); fly.classList.add('rd-fly'); Object.assign(fly.style,{left:sb.left+'px',top:sb.top+'px',width:sb.width+'px',height:sb.height+'px',transformOrigin:`${cx-sb.left}px ${cy-sb.top}px`,margin:'0'}); ov.appendChild(fly);
     fly.animate([{transform:'none',opacity:1},{transform:`translate(${window.innerWidth/2-cx}px,${window.innerHeight*.32-cy}px) scale(2.2) rotate(30deg)`,opacity:1,offset:.55},{transform:`translate(${window.innerWidth/2-cx}px,${window.innerHeight*.32-cy}px) scale(6) rotate(60deg)`,opacity:0}],{duration:760,easing:'cubic-bezier(.3,.7,.2,1)'}).onfinish=()=>fly.remove();
     sheet.animate([{clipPath:`circle(${b.width/2}px at ${window.innerWidth/2}px ${window.innerHeight*.32}px)`,offset:0},{clipPath:`circle(${b.width/2}px at ${window.innerWidth/2}px ${window.innerHeight*.32}px)`,offset:.4},{clipPath:`circle(${R*1.3}px at ${window.innerWidth/2}px ${window.innerHeight*.32}px)`}],{duration:820,easing:'cubic-bezier(.5,0,.2,1)'});
     ov.querySelector('.rd-hero')?.animate([{opacity:0,transform:'translateY(24px) scale(.96)'},{opacity:1,transform:'none'}],{duration:520,delay:420,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
@@ -7964,6 +7968,8 @@ function _dumbbellSVG(col){
 }
 
 // ── Rack d'haltères vu de face : chaque fiche est une haltère, son titre est gravé sur la tête ──
+// haltère ronde pro rendue en 3D (une image par couleur d'espace), le titre est posé sur la face du disque
+function _rk3Img(k){ k=GP_ZONES[k]?k:'neutre'; return (window._DBIMG&&window._DBIMG[k])||('icons/db-'+k+'.png'); }
 function _rk3Hex(kind){ // 0 : tête avant, 1 : tête arrière, 2 : emplacement vide
   if(kind===1) return '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="25,2 75,2 99,50 75,98 25,98 1,50" fill="#16171a"/><polygon points="25,2 75,2 99,50 75,98 25,98 1,50" fill="none" stroke="#2c2e33" stroke-width="3"/></svg>';
   if(kind===2) return '<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="25,2 75,2 99,50 75,98 25,98 1,50" fill="#17181b" stroke="#3a3d43" stroke-width="2.5" stroke-dasharray="6 5"/></svg>';
@@ -7976,22 +7982,30 @@ function _rk3Hex(kind){ // 0 : tête avant, 1 : tête arrière, 2 : emplacement 
 }
 function _rk3Face(r,zc,i,isNew){
   const empty=!(r.content||'').trim(), t=r.title||'', lw=Math.max(0,...t.split(/\s+/).map(w=>w.length));
-  const fit=lw>13||t.length>44?' rk3-xl':(lw>10||t.length>30?' rk3-long':'');
+  const fit=lw>11||t.length>40?' rk3-xl':(lw>8||t.length>26?' rk3-long':'');
   return `<button type="button" class="rk-db rk3-db${empty?' rk-empty':''}" style="--i:${i}" onclick="gpPick(this,'${_escT(r.id)}')" aria-label="Ouvrir la fiche ${_escT(t)}" title="${_escT(t)}">
-    <span class="rk3-lift"><span class="rk3-back" aria-hidden="true">${_rk3Hex(1)}</span>
-      <span class="rk3-face">${_rk3Hex(0)}<span class="rk3-in"><span class="rk3-tt${fit}">${_escT(t)}</span><span class="rk3-mn">${empty?'Vide':_resMins(r.content)+' min'}</span></span></span>
+    <span class="rk3-lift"><img class="rk3-img" src="${_rk3Img(r.cat)}" alt="" draggable="false">
+      <span class="rk3-face"><span class="rk3-in"><span class="rk3-tt${fit}">${_escT(t)}</span><span class="rk3-mn">${empty?'Vide':_resMins(r.content)+' min'}</span></span></span>
       ${isNew?'<span class="rl-new">Nouveau</span>':''}</span>
     <span class="rk3-cradle" aria-hidden="true"></span><span class="rk3-shadow" aria-hidden="true"></span></button>`;
+}
+// ajuste la taille de chaque titre pour qu'aucun mot ne soit coupé et que tout tienne sur la face
+function _rk3Fit(root){
+  (root||document).querySelectorAll('.rk3-tt').forEach(t=>{
+    t.classList.remove('rk3-cut'); t.style.fontSize=''; let f=parseFloat(getComputedStyle(t).fontSize)||10, n=0;
+    const maxH=t.parentNode.clientHeight*.78;
+    while(n++<24&&f>6.4&&(t.scrollWidth>t.clientWidth+1||t.offsetHeight>maxH||t.scrollHeight>t.clientHeight+1)){ f-=.35; t.style.fontSize=f.toFixed(2)+'px'; }
+    if(t.scrollWidth>t.clientWidth+1) t.classList.add('rk3-cut'); });
 }
 function _rk3HTML(list,zc,isCoach,cat,pins,seen,W){
   const items=list.map((r,i)=>_rk3Face(r,zc,i,pins.includes(r.id)&&!seen[r.id]));
   if(isCoach) items.push(`<button type="button" class="rk-db rk3-db rk3-add" style="--i:${list.length}" onclick="openEditRes('__new');setTimeout(()=>{const s=$('mr-cat');if(s)s.value='${cat}'},60)" aria-label="Nouvelle fiche dans cet espace">
-    <span class="rk3-lift"><span class="rk3-face">${_rk3Hex(2)}<span class="rk3-in"><span class="rk3-plus">${_icSvg('plus')}</span><span class="rk3-mn">Nouvelle fiche</span></span></span></span><span class="rk3-cradle" aria-hidden="true"></span></button>`);
+    <span class="rk3-lift"><img class="rk3-img" src="${_rk3Img('neutre')}" alt="" draggable="false"><span class="rk3-face"><span class="rk3-in"><span class="rk3-plus">${_icSvg('plus')}</span><span class="rk3-mn">Nouvelle fiche</span></span></span></span><span class="rk3-cradle" aria-hidden="true"></span></button>`);
   if(!items.length) return `<div class="rl-none">Aucune fiche dans cet espace pour l'instant.</div>`;
-  const cw=Math.min(W||360,520)-24, per=Math.max(2,Math.min(items.length,4,Math.floor((cw-40)/118)));
-  const pw=Math.max(84,Math.min(126,Math.floor((cw-40-(per-1)*6)/per)-6));   // taille des têtes en pixels (fiable sur tous les téléphones)
+  const cw=Math.min(W||360,520)-24, per=Math.max(1,Math.min(items.length,3,Math.floor((cw-40)/140)));
+  const pw=Math.max(110,Math.min(172,Math.floor((cw-40-(per-1)*6)/per)-2)), ph=Math.round(pw/1.0734);   // taille en pixels (fiable sur tous les téléphones)
   const rows=[]; for(let i=0;i<items.length;i+=per) rows.push(items.slice(i,i+per));
-  return `<div class="rk3" style="--per:${per};--pw:${pw}px"><div class="rk3-post rk3-pl"></div><div class="rk3-post rk3-pr"></div>
+  return `<div class="rk3" style="--per:${per};--pw:${pw}px;--ph:${ph}px;--fs:${(pw*.072).toFixed(1)}px"><div class="rk3-post rk3-pl"></div><div class="rk3-post rk3-pr"></div>
     ${rows.map((r,j)=>`<div class="rk3-tier" style="--j:${j}"><div class="rk3-rail rk3-rb"></div><div class="rk3-items">${r.join('')}</div><div class="rk3-rail rk3-rf"></div></div>`).join('')}
     <div class="rk3-floor"></div></div>`;
 }
@@ -8326,6 +8340,7 @@ function gpOpenZone(id,isCoach){
       <button type="button" class="iso-x" onclick="gpCloseZone(${isCoach})" aria-label="Revenir à la salle">✕</button></div>
     ${!isCoach&&currentClient&&id==='suivi'?_scanHero(currentClient):''}${!isCoach&&currentClient&&id==='nutrition'?_nutHero(currentClient):''}
     ${(()=>{ try{ return _rk3HTML(list,zc,isCoach,id,pins,seen,svg.parentNode.clientWidth); }catch(e){ console.warn('rack',e); return `<div class="rk-row">${list.map((r,i)=>`<button type="button" class="rk-db" style="--i:${i}" onclick="openResFiche('${_escT(r.id)}',null,this)"><span class="rk-w">${_dumbbellSVG(zc)}</span><span class="rk-t">${_escT(r.title)}</span></button>`).join('')}</div>`; } })()}</div>`;
+  rack.hidden=false; try{ _rk3Fit(rack); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>_rk3Fit(rack)); }catch(e){}
   rack.hidden=false; rack.classList.remove('rk-in'); void rack.offsetWidth; rack.classList.add('rk-in');
   svg.parentNode.classList.add('iso-open');
   if(!isCoach&&currentClient&&(id==='suivi'||id==='nutrition')) svg.parentNode.classList.add('iso-tall');
