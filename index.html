@@ -1311,16 +1311,17 @@ body.light-theme .iso-card{background:rgba(255,255,255,.9)}
 .rk3-rf::before{content:'';position:absolute;left:8px;right:8px;top:2px;height:1px;background:color-mix(in srgb,var(--zc) 70%,transparent);opacity:.7}
 .rk3-items{position:relative;display:grid;grid-template-columns:repeat(var(--per),1fr);gap:6px;align-items:end;z-index:1}
 .rk3 .rk3-db{position:relative;display:block;padding:0 0 14px;margin:0;border:0;background:none!important;border-radius:0;cursor:pointer;color:inherit;font:inherit;outline:none;-webkit-tap-highlight-color:transparent}
-.rk3-lift{position:relative;display:block;width:min(100%,126px);aspect-ratio:1;margin:0 auto;transition:transform .42s cubic-bezier(.3,1.35,.45,1);transform-origin:50% 70%;z-index:1}
-.rk3-back{position:absolute;inset:-9% 9% 18% 9%;clip-path:polygon(25% 3%,75% 3%,99% 50%,75% 97%,25% 97%,1% 50%);background:linear-gradient(#2a2c30,#151619);filter:brightness(.85)}
-.rk3-face{position:absolute;inset:6% 2% 0 2%;display:flex;align-items:center;justify-content:center;clip-path:polygon(25% 2%,75% 2%,99% 50%,75% 98%,25% 98%,1% 50%);
-  background:radial-gradient(120% 90% at 30% 20%,#3a3d43 0,#1d1f23 55%,#111214 100%);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--zc) 80%,#000)}
-.rk3-face::before{content:'';position:absolute;inset:0;clip-path:inherit;background:linear-gradient(135deg,rgba(255,255,255,.16),transparent 38%),linear-gradient(color-mix(in srgb,var(--zc) 85%,#000),color-mix(in srgb,var(--zc) 45%,#000));
+.rk3-lift{position:relative;display:block;width:100%;max-width:126px;margin:0 auto;transition:transform .42s cubic-bezier(.3,1.35,.45,1);transform-origin:50% 70%;z-index:1}
+.rk3-lift::before{content:'';display:block;padding-top:100%}
+.rk3-back{position:absolute;top:-9%;right:9%;bottom:18%;left:9%;clip-path:polygon(25% 3%,75% 3%,99% 50%,75% 97%,25% 97%,1% 50%);background:linear-gradient(#2a2c30,#151619);filter:brightness(.85)}
+.rk3-face{position:absolute;top:6%;right:2%;bottom:0;left:2%;display:flex;align-items:center;justify-content:center;clip-path:polygon(25% 2%,75% 2%,99% 50%,75% 98%,25% 98%,1% 50%);
+  background:radial-gradient(120% 90% at 30% 20%,#3a3d43 0,#1d1f23 55%,#111214 100%);box-shadow:inset 0 0 0 5px var(--zc);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--zc) 80%,#000)}
+.rk3-face::before{content:'';position:absolute;top:0;right:0;bottom:0;left:0;clip-path:inherit;background:linear-gradient(135deg,rgba(255,255,255,.16),transparent 38%),linear-gradient(color-mix(in srgb,var(--zc) 85%,#000),color-mix(in srgb,var(--zc) 45%,#000));
   -webkit-mask:radial-gradient(closest-side,transparent 82%,#000 84%);mask:radial-gradient(closest-side,transparent 82%,#000 84%)}
-.rk3-in{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:80%;height:76%;padding:4px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2c2f34,#18191c 72%);box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.07)}
+.rk3-in{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:80%;height:76%;padding:4px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#2c2f34,#18191c 72%);box-shadow:inset 0 2px 3px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.07)}
 .rk3-tt{font-family:'Oswald',sans-serif;font-weight:600;font-size:11px;line-height:1.1;letter-spacing:.35px;text-transform:uppercase;text-align:center;color:#f1f0ea;text-shadow:0 1px 0 #000,0 -1px 0 rgba(255,255,255,.08);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;word-break:normal;hyphens:none}
 .rk3-tt.rk3-long{font-size:9.6px}.rk3-tt.rk3-xl{font-size:8.6px;letter-spacing:.1px}
-.rk3-mn{font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:color-mix(in srgb,var(--zc) 85%,#fff)}
+.rk3-mn{margin-top:3px;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:color-mix(in srgb,var(--zc) 85%,#fff)}
 .rk3-plus{color:var(--zc)}.rk3-plus .ei-ic{width:26px;height:26px}
 .rk3-add .rk3-face{background:repeating-linear-gradient(45deg,rgba(255,255,255,.03) 0 6px,transparent 6px 12px),#17181b}
 .rk3-cradle{position:absolute;left:50%;bottom:6px;width:62%;height:16px;transform:translateX(-50%);z-index:0;
@@ -1339,7 +1340,7 @@ body.light-theme .iso-card{background:rgba(255,255,255,.9)}
 .rk-in .rk3 .rk3-db{animation:rk3In .55s cubic-bezier(.3,1.4,.5,1) both;animation-delay:calc(var(--i)*55ms + .25s)}
 @keyframes rk3In{0%{opacity:0;transform:translateY(-26px)}100%{opacity:1;transform:none}}
 /* la fiche s'ouvre comme la tête d'haltère qu'on tourne vers soi */
-.rd-fly{position:fixed!important;z-index:5;pointer-events:none;inset:auto!important}
+.rd-fly{position:fixed!important;z-index:5;pointer-events:none;right:auto!important;bottom:auto!important}
 .rd-ov .rd-sheet{background:radial-gradient(130% 55% at 50% -5%,color-mix(in srgb,var(--zc) 22%,var(--bg)) 0,var(--bg) 62%)}
 .rd-hero{position:relative;display:flex;align-items:center;gap:16px;margin:4px 0 22px;padding:18px;border-radius:20px;overflow:hidden;
   background:linear-gradient(140deg,color-mix(in srgb,var(--zc) 20%,var(--s1)),var(--s1) 70%);border:1px solid color-mix(in srgb,var(--zc) 40%,transparent);box-shadow:0 18px 40px rgba(0,0,0,.28)}
