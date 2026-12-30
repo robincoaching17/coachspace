@@ -35,7 +35,7 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.pathname.startsWith('/icons/')) {
+  if (url.pathname.startsWith('/icons/') || url.pathname.startsWith('/avatar/')) {
     event.respondWith(
       caches.match(req).then(r => r || fetch(req).then(res => {
         const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); return res;

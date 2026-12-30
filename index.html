@@ -8255,6 +8255,7 @@ function _g3dSupported(){ if(_g3dSup!==null) return _g3dSup;
 function _g3dMount(k){
   const svg=$('gp-svg-'+k); if(!svg||svg._g3d) return;
   if(window._G3D_OFF||!_g3dSupported()) return; svg._g3d=1;
+  try{ _avModel(k==='u'&&currentClient&&currentClient.sexe==='Femme'); }catch(e){}
   const stage=svg.parentNode;
   _g3dLib().then(lib=>{ if(!document.body.contains(svg)) return; _g3dBuild(k,stage,svg,lib); })
     .catch(err=>{ console.warn('3D indisponible, plan dessiné conservé',err); });
@@ -8743,6 +8744,133 @@ function _g3dSetPulldown(st,k){ // k : 0 = bras tendus, 1 = barre à la poitrine
   P.segs.forEach((m,i)=>{ const a=new T.Vector3(...pts[i]), b=new T.Vector3(...pts[i+1]); const d=b.clone().sub(a), L=d.length();
     m.position.copy(a).addScaledVector(d,.5); m.scale.set(1,L,1); m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()); });
 }
+// ════════════════════════════════════════════
+// Avatar sculpté : chargement du modèle (corps, tête, mains, coiffures) et habillage
+// ════════════════════════════════════════════
+const _AVM={};
+const _AV_BONES=['root','pelvis','spine','neck','head','shA','elA','hdA','shB','elB','hdB','hpA','knA','anA','hpB','knB','anB'];
+function _avParse(buf){
+  const dv=new DataView(buf); if(dv.getUint32(0,true)!==0x31545641) throw new Error('format');
+  const n=dv.getUint32(4,true), hdr=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,8,n))), base=8+n;
+  const view=(e,C)=>new C(buf.slice(base+e[0],base+e[0]+e[1]));
+  const M={};
+  for(const [name,e] of Object.entries(hdr.meshes)){
+    const q=view(e.pos,Uint16Array), pos=new Float32Array(e.n*3);
+    for(let i=0;i<e.n;i++) for(let j=0;j<3;j++) pos[i*3+j]=e.lo[j]+q[i*3+j]/65535*(e.hi[j]-e.lo[j]);
+    M[name]={n:e.n,pos,idx:view(e.idx,e.i32?Uint32Array:Uint16Array),si:e.si&&view(e.si,Uint8Array),sw:e.sw&&view(e.sw,Uint8Array),
+      part:e.part&&view(e.part,Uint8Array),t:e.t&&view(e.t,Uint8Array),hw:e.hw&&view(e.hw,Uint8Array)};
+  }
+  return {meta:hdr.meta,M};
+}
+// renvoie le modèle s'il est prêt, sinon lance le chargement (l'avatar est remplacé dès l'arrivée)
+function _avModel(fem){
+  const k=fem?'femme':'homme';
+  if(_AVM[k]) return _AVM[k].d||null;
+  const src=(window._AVBIN&&window._AVBIN[k])||('avatar/'+k+'.bin');
+  _AVM[k]={p:fetch(src).then(r=>{ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b=>{ _AVM[k].d=_avParse(b); _avOnLoad(); return _AVM[k].d; })
+    .catch(e=>{ console.warn('avatar 3D',e); _AVM[k].err=1; return null; })};
+  return null;
+}
+function _avOnLoad(){
+  Object.keys(_G3D).forEach(k=>{ const st=_G3D[k]; if(st&&st.avatar&&!st.avatar.real) _g3dAvatarRebuild(st); });
+  if(_g3vCur&&_g3vCur.cfg) _g3vCur.set(_g3vCur.cfg);
+}
+function _avEyeTex(T,iris){
+  const cv=document.createElement('canvas'); cv.width=256; cv.height=128; const x=cv.getContext('2d');
+  const g=x.createLinearGradient(0,0,256,0); g.addColorStop(0,'#e9ddd5'); g.addColorStop(.25,'#f4f0ea'); g.addColorStop(.5,'#e9ddd5'); g.addColorStop(1,'#e9ddd5');
+  x.fillStyle=g; x.fillRect(0,0,256,128);
+  const cx=64, cy=64;   // avant de la sphère (+z)
+  const ig=x.createRadialGradient(cx,cy,3,cx,cy,17); ig.addColorStop(0,'#1b120c'); ig.addColorStop(.38,'#1b120c'); ig.addColorStop(.42,iris); ig.addColorStop(.85,iris); ig.addColorStop(1,'#20150e');
+  x.fillStyle=ig; x.beginPath(); x.ellipse(cx,cy,17,17,0,0,7); x.fill();
+  const tx=new T.CanvasTexture(cv); tx.colorSpace=T.SRGBColorSpace; return tx;
+}
+// Construit le personnage sculpté sur le squelette B (os dans l'ordre _AV_BONES, en pose de référence)
+function _avSkin(T,MD,cfg,B,fem,D){
+  const S=fem?.93:1, meta=MD.meta, M=MD.M;
+  B[0].updateMatrixWorld(true);
+  const col=c=>new T.Color(c);
+  const skinC=col(cfg.peau);
+  const mats={
+    skin:new T.MeshPhysicalMaterial({color:skinC,roughness:.58,sheen:.35,sheenRoughness:.6,sheenColor:new T.Color(0xffd9c4)}),
+    top:new T.MeshStandardMaterial({color:col(cfg.haut),roughness:.86}),
+    bot:new T.MeshStandardMaterial({color:col(cfg.bas),roughness:.84}),
+    band:new T.MeshStandardMaterial({color:0x7cc243,roughness:.6}),
+    shoe:new T.MeshStandardMaterial({color:0xf2f2ef,roughness:.55}),
+    sole:new T.MeshStandardMaterial({color:0xdedad2,roughness:.7}),
+    lips:new T.MeshPhysicalMaterial({color:skinC.clone().lerp(new T.Color(0xa8524a),.42),roughness:.42,clearcoat:.25}),
+    brow:new T.MeshStandardMaterial({color:col(cfg.cheveux),roughness:.9})
+  };
+  const ORDER=['skin','top','bot','band','shoe','sole','lips','brow'];
+  // ── assemblage : corps + tête + 2 mains dans une seule géométrie animée ──
+  const P=[], SI=[], SW=[], PT=[], TT=[], IX=[];
+  const v3=new T.Vector3();
+  const push=(m,mat,flip,bone,wrist)=>{ const o=P.length/3;
+    for(let i=0;i<m.n;i++){ v3.set(m.pos[i*3]*(flip?-1:1),m.pos[i*3+1],m.pos[i*3+2]); if(mat) v3.applyMatrix4(mat); P.push(v3.x,v3.y,v3.z);
+      if(m.si){ for(let j=0;j<4;j++){ SI.push(m.si[i*4+j]); SW.push(m.sw[i*4+j]); } PT.push(m.part[i]); TT.push(m.t[i]); }
+      else { const w=m.hw?m.hw[i]:255; SI.push(bone,wrist,0,0); SW.push(w,255-w,0,0); PT.push(0); TT.push(0); } }
+    for(let i=0;i<m.idx.length;i+=3){ const a=m.idx[i]+o, b=m.idx[i+1]+o, c=m.idx[i+2]+o; flip?IX.push(a,c,b):IX.push(a,b,c); } };
+  push(M.body,null,false);
+  const h0=IX.length, hv0=P.length/3;
+  push(M.head,B[4].matrixWorld,false);
+  const h1=IX.length;
+  const hb=B[4].getWorldPosition(new T.Vector3());
+  push(M.hand,B[10].matrixWorld,false,10,9);   // main côté +x
+  push(M.hand,B[7].matrixWorld,true,7,6);      // main côté -x (miroir)
+  // ── tenue : chaque triangle prend la matière de sa zone (lignes identiques aux coupes du modèle) ──
+  const W=D.hipH+(fem?.36:.3)*S, neckY=D.hipH+.12*S+D.Lt, sole=D.hipH-.05-D.L1-D.L2-D.ank, shY=neckY-.2*S;
+  const hemS=D.hipH-.05-(fem?.42:.5)*D.L1, hemL=D.hipH-.05-D.L1-.9*D.L2, ab=meta.bindAbd;
+  const ux=Math.sin(ab), uy=-Math.cos(ab);
+  const ell=(x,y,z,cx,cy,cz,rx,ry,rz)=>((x-cx)/rx)**2+((y-cy)/ry)**2+((z-cz)/rz)**2<1;
+  const cls=(a,b,c)=>{ const pa=PT[a], pb=PT[b], pc=PT[c], p=(pa===pb||pa===pc)?pa:(pb===pc?pb:pa);
+    const xs=(P[a*3]+P[b*3]+P[c*3])/3, x=Math.abs(xs), y=(P[a*3+1]+P[b*3+1]+P[c*3+1])/3, z=(P[a*3+2]+P[b*3+2]+P[c*3+2])/3;
+    switch(p){
+      case 1: if(y<W) return y>W-.07*S&&cfg.basStyle==='short'?'band':'bot';
+        if(y>neckY-.05*S||ell(x,y,z,0,neckY,.25*S,.27*S,.2*S,.3*S)) return 'skin';                       // encolure
+        if(cfg.hautStyle!=='tshirt'&&ell(x,y,z,D.sw+.02*S,shY+.05*S,0,.34*S,.52*S,.5*S)) return 'skin';    // emmanchures du débardeur
+        return 'top';
+      case 2: return 'skin';
+      case 3: { if(cfg.hautStyle!=='tshirt') return 'skin'; const sx=D.sw, cy=shY; // ourlet de manche
+        const d=(x-(sx+.42*D.Lu*ux))*ux+(y-(cy+.42*D.Lu*uy))*uy; return d<0?'top':'skin'; }
+      case 5: return cfg.basStyle==='legging'||y>hemS?'bot':'skin';
+      case 6: return cfg.basStyle==='legging'&&y>hemL?'bot':'skin';
+      case 7: return y<sole+.065*S?'sole':(y<sole+.1*S?'band':'shoe');
+      case 8: return 'lips';
+      case 9: return 'brow';
+      default: return 'skin';
+    } };
+  const hc=[0,.36*S,.03];
+  const face=(a,b,c)=>{ const q=[0,1,2].map(j=>((P[a*3+j]+P[b*3+j]+P[c*3+j])/3-hb.getComponent(j)-hc[j])/S);
+    if(q[2]>.22&&Math.hypot(q[0]/.066,(q[1]+.176)/(fem?.034:.03))<1) return 'lips';
+    if(q[2]>.16){ const ax=Math.abs(q[0]); if(ax>.045&&ax<.185){ const t=Math.min(1,Math.max(0,(ax-.045)/.14)); const cy=.1+.01*Math.sin(t*Math.PI)-.012*t, th=.0115*(1-.45*t)+.002;
+      if(Math.abs(q[1]-cy)<th) return 'brow'; } }
+    return null; };
+  const groups={}; ORDER.forEach(k=>groups[k]=[]);
+  for(let i=0;i<IX.length;i+=3){ const a=IX[i], b=IX[i+1], c=IX[i+2];
+    const k=(i>=h0&&i<h1&&face(a,b,c))||cls(a,b,c); groups[k].push(a,b,c); }
+  const idx=[]; const geo=new T.BufferGeometry();
+  ORDER.forEach((k,mi)=>{ const g=groups[k]; if(!g.length) return; geo.addGroup(idx.length,g.length,mi); for(const v of g) idx.push(v); });
+  geo.setAttribute('position',new T.Float32BufferAttribute(P,3));
+  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(SI,4));
+  geo.setAttribute('skinWeight',new T.Uint8BufferAttribute(SW,4,true));
+  geo.setIndex(P.length/3>65535?new T.Uint32BufferAttribute(idx,1):new T.Uint16BufferAttribute(idx,1));
+  geo.computeVertexNormals();
+  const mesh=new T.SkinnedMesh(geo,ORDER.map(k=>mats[k]));
+  mesh.castShadow=true; mesh.receiveShadow=true; mesh.frustumCulled=false;
+  B[0].add(mesh); mesh.updateMatrixWorld(true);
+  const skel=new T.Skeleton(B); mesh.bind(skel);
+  // ── coiffure (posée sur la tête) ──
+  const hm=M['hair_'+cfg.coiffure];
+  if(hm){ const g=new T.BufferGeometry(); g.setAttribute('position',new T.Float32BufferAttribute(hm.pos,3)); g.setIndex(new T.Uint16BufferAttribute(hm.idx,1)); g.computeVertexNormals();
+    const hair=new T.Mesh(g,new T.MeshPhysicalMaterial({color:col(cfg.cheveux),roughness:.62,sheen:.6,sheenRoughness:.4,sheenColor:col(cfg.cheveux).lerp(new T.Color(0xffffff),.35)}));
+    hair.castShadow=true; B[4].add(hair); }
+  // ── yeux ──
+  const eyeM=new T.MeshPhysicalMaterial({map:_avEyeTex(T,cfg.yeux||'#5b3b24'),roughness:.12,clearcoat:1,clearcoatRoughness:.05});
+  const eg=new T.SphereGeometry(meta.eyeR,24,16);
+  const eyes=meta.eyes.map(e=>{ const m=new T.Mesh(eg,eyeM); m.position.set(...e); B[4].add(m); return m; });
+  return {mesh,eyes,skel};
+}
+
 function _g3dAvatar(st,lib,H,opt){ opt=opt||{};
   const {T}=lib, {MS,MP,box,cyl,sph,at,G,add}=H;
   const cfg=opt.cfg||_avCfg(st.k==='u'?currentClient:null);
@@ -8756,47 +8884,62 @@ function _g3dAvatar(st,lib,H,opt){ opt=opt||{};
   const cap=(r,len,m)=>{ const me=new T.Mesh(new T.CapsuleGeometry(r,Math.max(.01,len),6,14),m); me.castShadow=true; me.receiveShadow=true; return me; };
   const limb=(parent,len,r1,m,ofs)=>{ const j=new T.Group(); if(ofs) j.position.copy(ofs); parent.add(j); const c=cap(r1,len-2*r1*.6,m); c.position.y=-len/2; j.add(c); return j; };
   const parts={tor:[],pel:[],ua:[],th:[],sn:[]};
-  // ── squelette ──
-  const root=new T.Group(); root.rotation.order='YXZ'; add(root);
-  const pelvis=new T.Group(); pelvis.position.y=D.hipH; root.add(pelvis);
-  { const p=sph(1,botM,20); p.scale.set(D.hw+.2,.36*S,.32*S); p.position.y=.05; pelvis.add(p); parts.pel.push(p); }
-  const spine=new T.Group(); spine.position.y=.12*S; pelvis.add(spine);
-  { // buste façonné (tour) : V pour l'homme, taille marquée pour la femme
+  const MD=_avModel(fem), real=!!MD;
+  // ── squelette (os) ──
+  const BN=()=>new T.Bone();
+  const root=BN(); root.rotation.order='YXZ'; add(root);
+  const pelvis=BN(); pelvis.position.y=D.hipH; root.add(pelvis);
+  if(!real){ const p=sph(1,botM,20); p.scale.set(D.hw+.2,.36*S,.32*S); p.position.y=.05; pelvis.add(p); parts.pel.push(p); }
+  const spine=BN(); spine.position.y=.12*S; pelvis.add(spine);
+  if(!real){ // buste façonné (tour) : V pour l'homme, taille marquée pour la femme
     const prof=fem?[[.36,-.1],[.4,.1],[.32,.55],[.36,1.0],[.43,1.3],[.42,1.52],[.3,1.7],[.12,1.78]]:[[.36,-.1],[.4,.15],[.38,.6],[.46,1.05],[.52,1.38],[.5,1.56],[.34,1.72],[.14,1.8]];
     const tor=new T.Mesh(new T.LatheGeometry(prof.map(([r,y])=>new T.Vector2(r*S*(fem?1:1.02),y*S)),28),topM); tor.scale.z=.62; tor.castShadow=true; spine.add(tor); parts.tor.push(tor);
     const band=new T.Mesh(new T.TorusGeometry(.385*S,.025,6,28),accent); band.rotation.x=Math.PI/2; band.scale.y=.62; band.position.y=.12*S; spine.add(band);
   }
-  const neck=new T.Group(); neck.position.y=D.Lt; spine.add(neck);
-  { const n=cyl(.12*S,.14*S,D.neck,skin,14); n.position.y=D.neck/2; neck.add(n);
+  const neck=BN(); neck.position.y=D.Lt; spine.add(neck);
+  const head=BN(); head.position.y=D.neck; neck.add(head);
+  if(!real){ const n=cyl(.12*S,.14*S,D.neck,skin,14); n.position.y=D.neck/2; neck.add(n);
     const h=sph(1,skin,28); h.scale.set(.34*S,.42*S,.38*S); h.position.set(0,D.neck+.36*S,.03); neck.add(h);
     _avHair(T,neck,cfg,D,S,cap,sph,MS); }
   const arms={}, legs={};
   [-1,1].forEach(s=>{
-    const sh=new T.Group(); sh.rotation.order='ZXY'; sh.position.set(s*D.sw,D.Lt-.2*S,0); spine.add(sh);
+    const sh=BN(); sh.rotation.order='ZXY'; sh.position.set(s*D.sw,D.Lt-.2*S,0); spine.add(sh);
+    const el=BN(); el.position.y=-D.Lu; sh.add(el);
+    const hd=BN(); hd.position.y=-D.Lf; el.add(hd);
+    arms[s]={sh,el,hd};
+    const hp=BN(); hp.rotation.order='ZXY'; hp.position.set(s*D.hw,-.05,0); pelvis.add(hp);
+    const kn=BN(); kn.position.y=-D.L1; hp.add(kn);
+    const an=BN(); an.position.y=-D.L2; kn.add(an);
+    legs[s]={hp,kn,an};
+    if(real) return;
     const ua=cap(.15*S,D.Lu-.2,skin); ua.position.y=-D.Lu/2; sh.add(ua); parts.ua.push(ua);
     if(cfg.hautStyle==='tshirt'){ const sl=cap(.175*S,.35*S,topM); sl.position.y=-.2*S; sh.add(sl); parts.ua.push(sl); }
     const sphS=sph(.17*S,topM,14); sh.add(sphS);
-    const el=new T.Group(); el.position.y=-D.Lu; sh.add(el);
     const fa=cap(.12*S,D.Lf-.18,skin); fa.position.y=-D.Lf/2; el.add(fa);
     const hand=cap(.085*S,.16*S,skin); hand.position.y=-D.Lf-.12*S; el.add(hand);
-    arms[s]={sh,el};
-    const hp=new T.Group(); hp.rotation.order='ZXY'; hp.position.set(s*D.hw,-.05,0); pelvis.add(hp);
     const th=cap(.26*S*(fem?.98:1),D.L1-.4,legg?botM:skin); th.position.y=-D.L1/2; hp.add(th); parts.th.push(th);
     if(!legg){ const sh2=cap(.285*S,.55*S,botM); sh2.position.y=-.38*S; hp.add(sh2); parts.th.push(sh2); }
-    const kn=new T.Group(); kn.position.y=-D.L1; hp.add(kn);
     const sn=cap(.18*S,D.L2-.3,legg?botM:skin); sn.position.y=-D.L2/2; kn.add(sn); parts.sn.push(sn);
     if(legg){ const stripe=box(.03,D.L2*.8,.03,accent,0); stripe.position.set(s*.17*S,-D.L2/2,0); kn.add(stripe); }
-    const an=new T.Group(); an.position.y=-D.L2; kn.add(an);
     const shoe=box(.3*S,.22*S,.68*S,shoeM,.1); shoe.position.set(0,-D.ank+.11*S,.16*S); an.add(shoe);
     const sole=box(.31*S,.05,.7*S,accent,.02); sole.position.set(0,-D.ank+.02,.16*S); an.add(sole);
-    legs[s]={hp,kn,an};
   });
+  let skinned=null;
+  if(real){ // pose de référence du modèle sculpté (bras légèrement écartés), puis liaison peau ↔ os
+    [-1,1].forEach(s=>arms[s].sh.rotation.set(0,0,s*MD.meta.bindAbd));
+    const B=[root,pelvis,spine,neck,head,arms[-1].sh,arms[-1].el,arms[-1].hd,arms[1].sh,arms[1].el,arms[1].hd,legs[-1].hp,legs[-1].kn,legs[-1].an,legs[1].hp,legs[1].kn,legs[1].an];
+    try{ skinned=_avSkin(T,MD,cfg,B,fem,D); }catch(e){ console.warn('avatar',e); } }
   // repères des mensurations (scan corporel)
   const mk={}; const mark=(n,par,x,y,z)=>{ const o=new T.Object3D(); o.position.set(x,y,z); par.add(o); mk[n]=o; };
-  mark('poitrine',spine,0,1.32*S,.26*S); mark('taille',spine,0,.55*S,.24*S); mark('hanches',pelvis,0,.05,.3*S);
-  mark('bras',arms[1].sh,.1*S,-D.Lu*.42,0); mark('cuisse',legs[1].hp,.18*S,-D.L1*.4,0); mark('mollet',legs[1].kn,.13*S,-D.L2*.3,0);
+  if(real){ mark('poitrine',spine,0,1.32*S,.42*S); mark('taille',spine,0,.55*S,.36*S); mark('hanches',pelvis,0,.0,.36*S);
+    mark('bras',arms[1].sh,.17*S,-D.Lu*.5,0); mark('cuisse',legs[1].hp,.3*S,-D.L1*.38,0); mark('mollet',legs[1].kn,.17*S,-D.L2*.3,-.06*S); }
+  else { mark('poitrine',spine,0,1.32*S,.26*S); mark('taille',spine,0,.55*S,.24*S); mark('hanches',pelvis,0,.05,.3*S);
+    mark('bras',arms[1].sh,.1*S,-D.Lu*.42,0); mark('cuisse',legs[1].hp,.18*S,-D.L1*.4,0); mark('mollet',legs[1].kn,.13*S,-D.L2*.3,0); }
   const REF=fem?{poitrine:90,taille:72,hanches:100,bras:28,cuisse:56,mollet:36}:{poitrine:100,taille:86,hanches:98,bras:34,cuisse:57,mollet:38};
   const morph=m=>{ const r=k=>m[k]?Math.pow(Math.max(.82,Math.min(1.25,m[k]/REF[k])),.9):1, sc=(a,f)=>a.forEach(o=>{ o.scale.x*=f; o.scale.z*=f; });
+    if(real){ const w=(o,f)=>{ o.scale.x*=f; o.scale.z*=f; }, ft=(r('poitrine')+r('taille'))/2, fh=r('hanches');
+      w(pelvis,fh); w(spine,ft/fh); [neck].forEach(o=>w(o,1/ft));
+      [-1,1].forEach(s=>{ w(arms[s].sh,r('bras')/ft); w(arms[s].el,1/r('bras')); w(legs[s].hp,r('cuisse')/fh); w(legs[s].kn,r('mollet')/r('cuisse')); w(legs[s].an,1/r('mollet')); }); return; }
     sc(parts.tor,(r('poitrine')+r('taille'))/2); sc(parts.pel,r('hanches')); sc(parts.ua,r('bras')); sc(parts.th,r('cuisse')); sc(parts.sn,r('mollet')); };
   // ── outils de pose ──
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -8806,7 +8949,7 @@ function _g3dAvatar(st,lib,H,opt){ opt=opt||{};
     return bend>0?[-(phi+a),Math.PI-b]:[-(phi-a),-(Math.PI-b)]; }
   const rotX=(y,z,t)=>[y*Math.cos(t)-z*Math.sin(t),y*Math.sin(t)+z*Math.cos(t)];
   // pose = angles + position ; tout est calculé dans le repère du mannequin
-  function base(){ return {pos:[0,0,0],yaw:0,pitch:0,py:D.hipH,pz:0,tilt:0,lean:.03,neckX:0,
+  function base(){ return {pos:[0,0,0],yaw:0,pitch:0,py:D.hipH,pz:0,tilt:0,lean:.03,neckX:0,pyaw:0,proll:0,syaw:0,sroll:0,hx:0,hy:0,
     leg:{'-1':{tx:0,tz:0,k:0,a:0},'1':{tx:0,tz:0,k:0,a:0}},arm:{'-1':{x:.06,z:-.08,e:-.15},'1':{x:.06,z:.08,e:-.15}}}; }
   function legIK(p,s,tgt){ // tgt : cheville [x,y,z] repère mannequin
     const hy=p.py-.05, hz=p.pz; let [vy,vz]=[tgt[1]-hy,tgt[2]-hz]; [vy,vz]=rotX(vy,vz,-p.tilt);
@@ -8820,27 +8963,32 @@ function _g3dAvatar(st,lib,H,opt){ opt=opt||{};
     const [a1,a2]=ik(D.Lu,D.Lf+.18*S,y2,z,-1); p.arm[s]={x:a1,z:az,e:a2}; }
   function apply(p){
     root.position.set(...p.pos); root.rotation.set(p.pitch,p.yaw,0);
-    pelvis.position.set(0,p.py,p.pz); pelvis.rotation.x=p.tilt; spine.rotation.x=p.lean; neck.rotation.x=p.neckX;
+    pelvis.position.set(0,p.py,p.pz); pelvis.rotation.set(p.tilt,p.pyaw||0,p.proll||0); spine.rotation.set(p.lean,p.syaw||0,p.sroll||0); neck.rotation.x=p.neckX; head.rotation.set(p.hx||0,p.hy||0,0);
     [-1,1].forEach(s=>{ const L=p.leg[s], A=p.arm[s];
       legs[s].hp.rotation.set(L.tx,0,L.tz); legs[s].kn.rotation.x=L.k; legs[s].an.rotation.x=L.a;
       arms[s].sh.rotation.set(A.x,0,A.z); arms[s].el.rotation.x=A.e; }); }
   function mix(a,b,w){ const m=(x,y)=>x+(y-x)*w, o=base();
     o.pos=a.pos.map((v,i)=>m(v,b.pos[i])); let dy=b.yaw-a.yaw; while(dy>Math.PI) dy-=2*Math.PI; while(dy<-Math.PI) dy+=2*Math.PI; o.yaw=a.yaw+dy*w;
-    ['pitch','py','pz','tilt','lean','neckX'].forEach(k=>o[k]=m(a[k],b[k]));
+    ['pitch','py','pz','tilt','lean','neckX','pyaw','proll','syaw','sroll','hx','hy'].forEach(k=>o[k]=m(a[k]||0,b[k]||0));
     [-1,1].forEach(s=>{ o.leg[s]={}; o.arm[s]={}; ['tx','tz','k','a'].forEach(k=>o.leg[s][k]=m(a.leg[s][k],b.leg[s][k])); ['x','z','e'].forEach(k=>o.arm[s][k]=m(a.arm[s][k],b.arm[s][k])); });
     return o; }
   // ── poses de base ──
   function stand(t,pos,yaw){ const p=base(); p.pos=pos.slice(); p.yaw=yaw; const br=Math.sin(t*1.6)*.012; p.lean=.04+br; p.py=D.hipH-.02;
     [-1,1].forEach(s=>legIK(p,s,[s*(D.hw+.04),D.ank,.02])); return p; }
-  function walk(ph,pos,yaw,run){ const p=base(); p.pos=pos.slice(); p.yaw=yaw;
-    const A=run?.7:.42; p.lean=run?.16:.05; p.py=D.hipH-(run?.22:.05)-Math.abs(Math.sin(ph))*(run?.12:.06); p.tilt=run?.05:0;
+  function walk(ph,pos,yaw,run,k,turn){ k=k==null?1:k; turn=turn||0; const p=base(); p.pos=pos.slice(); p.yaw=yaw;
+    const A=(run?.7:.42)*k; p.lean=(run?.16:.05)*Math.max(.4,k); p.py=D.hipH-(run?.22:.05)*k-Math.abs(Math.sin(ph))*(run?.12:.06)*k; p.tilt=run?.05:0;
+    const sw0=Math.sin(ph);
+    p.pyaw=-(run?.16:.13)*sw0*k; p.syaw=-p.pyaw*1.3;          // le bassin suit la jambe avant, les épaules compensent
+    p.proll=.05*Math.sin(ph*2)*k*(run?.6:1);                   // léger déhanché
+    p.sroll=-p.proll*.6-turn*.08;                              // le buste s'incline dans les virages
+    p.hy=-(p.pyaw+p.syaw)*.8+Math.max(-.45,Math.min(.45,turn*.35));   // la tête reste dans l'axe et regarde où il va
     [-1,1].forEach(s=>{ const q=ph+(s>0?0:Math.PI), sw=Math.sin(q);
-      p.leg[s]={tx:-A*sw+(run?-.15:0),tz:s*.03,k:(run?.35:.08)+(run?1.25:.75)*Math.max(0,Math.sin(q+ (run?1.1:1.3))),a:0}; p.leg[s].a=-(p.leg[s].tx+p.leg[s].k)*.6;
-      p.arm[s]={x:A*.8*sw,z:s*.1,e:run?-1.45:-.25-.2*Math.max(0,sw)}; });
-    p.neckX=-p.lean*.6; return p; }
+      p.leg[s]={tx:-A*sw+(run?-.15:0)*k,tz:s*.03,k:(run?.35:.08)*k+(run?1.25:.75)*k*Math.max(0,Math.sin(q+(run?1.1:1.3))),a:0}; p.leg[s].a=-(p.leg[s].tx+p.leg[s].k)*.6;
+      p.arm[s]={x:A*.8*sw,z:s*(.1+.03*k),e:run?-1.45:-.22-.28*k*Math.max(0,sw)}; });
+    p.neckX=-p.lean*.6; p.hx=run?.1:0; return p; }
   if(opt.static){ const p=stand(0,[0,0,0],0); p.lean=.02;
     if(opt.pose==='A'){ [-1,1].forEach(s=>{ p.arm[s]={x:.04,z:s*.36,e:-.1}; legIK(p,s,[s*(D.hw+.2),D.ank,.02]); }); }
-    apply(p); return {root,mk,morph,D,fem}; }
+    apply(p); return {root,mk,morph,D,fem,real}; }
   // ── postes de travail (positions monde → repère du mannequin) ──
   const tmp=new T.Object3D(); tmp.rotation.order='YXZ';
   function local(stn,w){ tmp.position.set(...stn.pos); tmp.rotation.set(stn.pitch||0,stn.yaw,0); tmp.updateMatrixWorld(true); const v=tmp.worldToLocal(new T.Vector3(...w)); return [v.x,v.y,v.z]; }
@@ -8910,10 +9058,15 @@ function _g3dAvatar(st,lib,H,opt){ opt=opt||{};
       apply(p); updateProps(null); return; }
     if(A.mode==='walk'){
       const tgt=A.path[0]; const dx=tgt[0]-A.pos[0], dz=tgt[1]-A.pos[2], d=Math.hypot(dx,dz), sp=3.4;
-      if(d<.08){ A.path.shift(); if(!A.path.length){ A.mode='in'; A.stn=A.next; A.blend=0; A.ph=0; A.from=stand(t,A.pos,A.yaw); } }
-      else { const want=Math.atan2(dx,dz); let dy=want-A.yaw; while(dy>Math.PI) dy-=2*Math.PI; while(dy<-Math.PI) dy+=2*Math.PI; A.yaw+=dy*Math.min(1,dt*7);
-        const m=Math.min(d,sp*dt*(Math.abs(dy)>1.2?.35:1)); A.pos[0]+=dx/d*m; A.pos[2]+=dz/d*m; A.wph=(A.wph||0)+m*1.75; }
-      p=walk(A.wph||0,A.pos,A.yaw,false);
+      let left=d; for(let i=1;i<A.path.length;i++) left+=Math.hypot(A.path[i][0]-A.path[i-1][0],A.path[i][1]-A.path[i-1][1]);
+      if(d<.08){ A.path.shift(); if(!A.path.length){ A.mode='in'; A.stn=A.next; A.blend=0; A.ph=0; A.from=A.lastWalk||stand(t,A.pos,A.yaw); A.spd=0; } }
+      else { const want=Math.atan2(dx,dz); let dy=want-A.yaw; while(dy>Math.PI) dy-=2*Math.PI; while(dy<-Math.PI) dy+=2*Math.PI;
+        const turn=dy*Math.min(1,dt*7); A.yaw+=turn; A.turn=(A.turn||0)*.85+(turn/Math.max(dt,.001))*.15;
+        // démarre doucement, ralentit à l'arrivée et dans les virages serrés
+        const want_s=sp*Math.min(1,.35+left/1.6)*(Math.abs(dy)>1.2?.4:1);
+        A.spd=(A.spd||0)+(want_s-(A.spd||0))*Math.min(1,dt*3.2);
+        const m=Math.min(d,A.spd*dt); A.pos[0]+=dx/d*m; A.pos[2]+=dz/d*m; A.wph=(A.wph||0)+m*1.75; }
+      p=walk(A.wph||0,A.pos,A.yaw,false,Math.min(1,(A.spd||0)/sp*1.15),A.turn||0); A.lastWalk=p;
     } else if(A.mode==='in'){ A.blend=Math.min(1,A.blend+dt/1.3); p=mix(A.from,ACT[A.stn](0),ease(A.blend)); if(A.blend>=1){ A.mode='act'; A.ph=0; } }
     else if(A.mode==='act'){ A.ph+=dt; p=ACT[A.stn](A.ph); if(A.ph>=STN[A.stn].dur){ A.mode='out'; A.blend=0; A.from=p; } }
     else if(A.mode==='out'){ const e=STN[A.stn].entry; A.blend=Math.min(1,A.blend+dt/1.3); const yaw=Math.atan2(STN[A.stn].lane-e[0]||.001,ROW-e[1]);
@@ -8921,7 +9074,7 @@ function _g3dAvatar(st,lib,H,opt){ opt=opt||{};
       if(A.blend>=1){ A.pos=[e[0],0,e[1]]; A.yaw=yaw; A.i=(A.i+1)%ORDER.length; A.next=ORDER[A.i]; A.path=route(A.stn,A.pos,A.next); A.mode='walk'; const was=A.stn; A.stn=null; A.lastStn=was; } }
     apply(p); updateProps(A.mode==='walk'?null:p);
   }
-  st.avatar={step,root,A,D,STN,ACT,apply,sex,mk,
+  st.avatar={step,root,A,D,STN,ACT,apply,sex,mk,real,
     holdAt(pos,yaw){ A.hold={pos,yaw}; A.wt=0; },
     wave(){ A.wt=2.8; },
     release(){ if(!A.hold) return; A.pos=A.hold.pos.slice(); A.yaw=A.hold.yaw; A.hold=null; A.mode='walk'; A.stn=null; A.path=route(null,A.pos,A.next); }};
@@ -8943,7 +9096,7 @@ const AV_OPTS={
 };
 function _avCfg(c){
   const fem=!!(c&&c.sexe==='Femme');
-  const d={peau:'#d9d2c7',coiffure:fem?'queue':'aucune',cheveux:fem?'#3b2a20':'#1d1a18',haut:'#17181b',hautStyle:fem?'debardeur':'tshirt',bas:fem?'#202226':'#2b2e33',basStyle:fem?'legging':'short'};
+  const d={peau:'#dcae86',coiffure:fem?'queue':'courte',cheveux:fem?'#3b2a20':'#1d1a18',haut:'#17181b',hautStyle:fem?'debardeur':'tshirt',bas:fem?'#202226':'#2b2e33',basStyle:fem?'legging':'short'};
   return Object.assign(d,(c&&c.avatar)||{},{sexe:(c&&c.sexe)||''});
 }
 function _avHair(T,neck,cfg,D,S,cap,sph,MS){
@@ -8958,8 +9111,10 @@ function _avHair(T,neck,cfg,D,S,cap,sph,MS){
 // Remplace l'avatar de la salle (après personnalisation)
 function _g3dAvatarRebuild(st){
   if(!st||!st.HX) return;
-  if(st.avatar&&st.avatar.root){ st.scene.remove(st.avatar.root); st.avatar.root.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); }
+  const old=st.avatar, hold=old&&old.A&&old.A.hold, wt=old&&old.A&&old.A.wt;
+  if(old&&old.root){ st.scene.remove(old.root); old.root.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); }
   try{ _g3dAvatar(st,st.lib,st.HX); }catch(e){ console.warn('avatar',e); }
+  if(hold&&st.avatar&&st.avatar.holdAt){ st.avatar.holdAt(hold.pos,hold.yaw); st.avatar.A.wt=wt||0; }
 }
 
 // ── Lumière selon l'heure réelle ──
@@ -9191,7 +9346,7 @@ function _g3dViewer(host,k,cfg,opt){
         svg.innerHTML=lines;
       }
     },
-    set(c){ build(c); },
+    cfg, set(c){ api.cfg=c; build(c); },
     destroy(){ if(!alive) return; alive=false;
       host.removeEventListener('pointerdown',down); host.removeEventListener('pointermove',move);
       sc.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material&&o.material.dispose) o.material.dispose(); });
