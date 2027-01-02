@@ -1408,6 +1408,32 @@ img.brand-logo.lt{display:none}body.light-theme img.brand-logo.dk{display:none}b
 .g3d-cv{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;opacity:0;transition:opacity .9s ease,filter .45s ease;cursor:grab;touch-action:none}
 .g3d-ready .g3d-cv{opacity:1}
 .g3d-ready .iso-svg{opacity:0!important;pointer-events:none!important}
+
+/* fiche coaché (administratif) */
+.cf-hd{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cf-name{font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;letter-spacing:.5px}
+.cf-sec{font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.cf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}
+#mcd-content .client-doc-item{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.cf-info{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-width:0}
+.cf-info>span{font-size:16px}.cf-info small{display:block;font-size:10px;color:var(--muted)}.cf-info b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-notes{margin-top:8px;font-size:12px;color:var(--muted);background:var(--s2);border-radius:8px;padding:8px 10px}
+.cf-acc{display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:10px;padding:10px 12px}
+.cf-acc.on{background:rgba(45,212,191,.08);border:1px solid rgba(45,212,191,.25)}.cf-acc.off{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25)}
+.cf-acc b{display:block;font-size:12.5px}.cf-acc small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.cf-go{width:100%;margin-top:18px;justify-content:center}
+.cf-danger{margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);text-align:right}
+.cf-card{display:flex!important;align-items:center;gap:12px;width:100%;padding:12px 14px!important;text-align:left;cursor:pointer;color:var(--text);font:inherit;margin-bottom:10px}
+.cf-card:hover{border-color:var(--acc)}
+.cf-card-t{flex:1;min-width:0}.cf-card-n{font-size:15px;font-weight:800}.cf-card-m{font-size:11.5px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-lock{font-size:10px;color:#ef4444;font-weight:700}.cf-card-go{font-size:22px;color:var(--muted)}
+/* historique des bilans (suivi) */
+.bh-item{background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px;margin-bottom:8px}
+.bh-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}.bh-hd b{font-size:12.5px}.bh-hd small{font-size:11px;color:var(--muted)}
+.bh-nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bh-chip{display:inline-flex;align-items:baseline;gap:3px;padding:4px 9px;border-radius:999px;font-size:11px;background:color-mix(in srgb,var(--tc) 13%,transparent);border:1px solid color-mix(in srgb,var(--tc) 40%,transparent)}
+.bh-chip b{color:var(--tc);font-size:12.5px}.bh-chip small{color:var(--muted);font-size:10px;margin-left:3px}
+.bh-txt{margin-top:8px;font-size:12px;line-height:1.6;color:var(--muted);white-space:pre-wrap;cursor:pointer;max-height:6.4em;overflow:hidden}
 .iso-stage:not(.g3d-ready) .g3d-only{display:none}
 .iso-tall .iso-svg{height:min(88vh,780px)}
 .iso-svg{transition:height .35s ease}
@@ -2223,10 +2249,13 @@ body.light-theme .zh{background:rgba(0,0,0,.03)}
 <!-- MODAL: ADD MESURE -->
 <div class="modal-ov" id="mod-mesure">
   <div class="modal">
-    <div class="modal-title">Bilan : poids et mensurations</div>
+    <div class="modal-title" id="mm-title">Nouveau bilan</div>
     <div class="modal-sub" id="mm-sub"></div>
-    <input type="hidden" id="mm-cid">
-    <div class="row2"><div class="field"><label class="flabel">Date</label><input type="date" id="mm-date"></div><div class="field"><label class="flabel">Poids (kg)</label><input type="number" id="mm-poids" placeholder="70" step="0.1"></div></div>
+    <input type="hidden" id="mm-cid"><input type="hidden" id="mm-bid"><input type="hidden" id="mm-mid">
+    <div class="row2"><div class="field"><label class="flabel">Date</label><input type="date" id="mm-date"></div>
+      <div class="field"><label class="flabel">Type</label><select id="mm-type"><option>📋 Bilan initial</option><option>📝 Suivi mensuel</option><option>📈 Bilan de mi-parcours</option><option>🏁 Bilan final</option></select></div></div>
+    <div class="sec-title">Poids</div>
+    <div class="row2"><div class="field"><label class="flabel">Poids (kg)</label><input type="number" id="mm-poids" placeholder="70" step="0.1"></div></div>
     <div class="sec-title">Mensurations (cm)</div>
     <div class="row3">
       <div class="field"><label class="flabel">Poitrine</label><input type="number" id="mm-poitrine" placeholder="95"></div>
@@ -2243,7 +2272,10 @@ body.light-theme .zh{background:rgba(0,0,0,.03)}
       <div class="field"><label class="flabel">Masse grasse (%)</label><input type="number" id="mm-mg" placeholder="18" step="0.1" min="2" max="70"></div>
       <div class="field"><label class="flabel">Métabolisme de base (kcal)</label><input type="number" id="mm-mb" placeholder="1650" min="600" max="5000"></div>
     </div>
-    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('mod-mesure')">Annuler</button><button class="btn btn-red" onclick="saveMesure()">Enregistrer</button></div>
+    <div class="sec-title">Compte rendu <span style="font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0">(facultatif)</span></div>
+    <div class="field"><textarea id="mm-content" rows="6" placeholder="Objectifs, ressenti, points à travailler, alimentation, blessures…"></textarea></div>
+    <div class="field"><label class="flabel">Lien document (Google Drive, PDF…)</label><input type="url" id="mm-url" placeholder="https://drive.google.com/..."></div>
+    <div class="modal-actions"><button class="btn btn-ghost" onclick="closeModal('mod-mesure')">Annuler</button><button class="btn btn-red" onclick="saveMesure()">Enregistrer le bilan</button></div>
   </div>
 </div>
 
@@ -3305,65 +3337,31 @@ function rebuildCarnetSeances(){
 // ── CLIENT DETAIL MODAL ──
 function openClientDetail(id){
   const c=S.clients.find(x=>x.id===id);if(!c)return;
-  const progs=S.programmes.filter(p=>p.clientId===id);
-  const logs=S.logs[id]||{};
-  const logEntries=Object.values(logs).sort((a,b)=>parseDateFR(b.date)-parseDateFR(a.date));
-  const bilans=((S.bilans&&S.bilans[id])||[]).sort((a,b)=>parseDateFR(b.date)-parseDateFR(a.date));
-  let h=`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;flex-wrap:wrap">
-    <div style="display:flex;align-items:center;gap:12px">${avatarHTML(c,48)}<div>
-      <div style="font-family:'Oswald',sans-serif;font-size:24px;font-weight:700;letter-spacing:1px">${c.prenom} <span style="color:var(--red)">${c.nom}</span></div>
-      <div style="font-size:12px;color:var(--muted)">${c.obj} · ${c.level} · <span class="badge ${bClass(c.status)}">${bLabel(c.status)}</span></div>
-    </div></div>
-    <div style="display:flex;gap:5px;flex-wrap:wrap">
-      <button class="btn btn-ghost btn-xs" onclick="closeModal('mod-client-detail');openEditClient(${id})">✏️ Modifier</button>
-      <button class="btn btn-red btn-xs" onclick="closeModal('mod-client-detail');openBuilderFor(${id})">📋 Programme</button>
-      <button class="btn btn-info btn-xs" onclick="closeModal('mod-client-detail');openAddBilan(${id})">+ Bilan</button>
-      <button class="btn btn-info btn-xs" onclick="closeModal('mod-client-detail');openMesure(${id})">📏 Mesures</button>
-    </div>
-  </div>`;
   const accessOn=c.accessEnabled!==false;
-  h+=`<div style="display:flex;align-items:center;justify-content:space-between;background:${accessOn?'rgba(45,212,191,.08)':'rgba(239,68,68,.08)'};border:1px solid ${accessOn?'rgba(45,212,191,.25)':'rgba(239,68,68,.25)'};border-radius:var(--rs);padding:10px 14px;margin-bottom:14px">
-    <div><div style="font-size:12px;font-weight:700;color:${accessOn?'#2dd4bf':'#ef4444'}">${accessOn?'🟢 Accès activé':'🔴 Accès désactivé'}</div><div style="font-size:10px;color:var(--muted)">${accessOn?'Le coaché peut se connecter à son espace':'Le coaché ne peut plus se connecter'}</div></div>
-    <button class="btn ${accessOn?'btn-danger':'btn-green'} btn-xs" onclick="toggleClientAccess(${id})">${accessOn?'🔒 Désactiver':'🔓 Activer'}</button>
-  </div>`;
-  h+=`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;font-size:12px">
-    ${c.age?`<span style="background:var(--s2);border-radius:5px;padding:4px 10px">🎂 ${c.age} ans</span>`:''}
-    ${c.poids?`<span style="background:var(--s2);border-radius:5px;padding:4px 10px">⚖️ ${c.poids} kg</span>`:''}
-    ${c.taille?`<span style="background:var(--s2);border-radius:5px;padding:4px 10px">📏 ${c.taille} cm</span>`:''}
-    ${c.email?`<span style="background:var(--s2);border-radius:5px;padding:4px 10px">📧 ${c.email}</span>`:''}
-    ${c.tel?`<span style="background:var(--s2);border-radius:5px;padding:4px 10px">📱 ${c.tel}</span>`:''}
-    ${c.dob?`<span style="background:var(--s2);border-radius:5px;padding:4px 10px">🔑 MDP: ${getClientPwd(c)}</span>`:''}
-  </div>`;
-  h+=`<div class="sec-title">📋 PROGRAMMES (${progs.length})</div>`;
-  if(!progs.length) h+=`<div style="font-size:12px;color:var(--muted);font-style:italic;margin-bottom:12px">Aucun programme envoyé.</div>`;
-  else progs.forEach(p=>{
-    const wk=weekNum(p.startDate,p.dur);
-    h+=`<div style="background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <div><div style="font-size:13px;font-weight:800">${p.name}</div><div style="font-size:11px;color:var(--muted)">${p.obj} · ${p.dur}${wk?` · <strong style="color:var(--red)">Sem. ${wk.current}/${wk.total}</strong>`:''} · ${p.date}</div></div>
-      <button class="btn btn-ghost btn-xs" onclick="closeModal('mod-client-detail');editProg(${p.id})">✏️ Modifier</button>
-    </div>`;
-  });
-  h+=`<div class="sec-title">📊 SÉANCES REMPLIES (${logEntries.length})</div>`;
-  if(!logEntries.length) h+=`<div style="font-size:12px;color:var(--muted);font-style:italic;margin-bottom:12px">Aucune séance remplie.</div>`;
-  else logEntries.slice(0,4).forEach(log=>{
-    h+=`<div class="log-hist" style="margin-bottom:7px"><div class="lh-hd"><div class="lh-date">🗓 ${log.date} — ${log.seanceName||''}</div><div class="lh-prog">${log.progName}</div></div><div class="lh-body">${(log.entries||[]).map(e=>`<div class="lh-exo-row"><span style="font-weight:700">${e.exo}</span><span style="font-family:'Oswald',sans-serif;font-size:11px;color:var(--muted)">${e.series||''}</span><span>${e.feel?['','😓','😐','🙂','💪','🔥'][e.feel]:''}</span></div>`).join('')}</div></div>`;
-  });
-  h+=`<div class="sec-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">BILANS (${bilans.length}) <button class="btn btn-red btn-xs" onclick="closeModal('mod-client-detail');openAddBilan(${id})">+ Bilan</button></div>`;
-  if(!bilans.length) h+=`<div style="font-size:12px;color:var(--muted);font-style:italic">Aucun bilan. Clique sur "+ Bilan" pour en ajouter un.</div>`;
-  else bilans.forEach(b=>{
-    h+=`<div style="background:var(--s2);border:1px solid var(--border);border-radius:var(--rs);padding:12px;margin-bottom:8px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-        <div><span style="font-size:12px;font-weight:800">${b.type}</span> <span style="font-size:11px;color:var(--muted)">· ${b.date}</span></div>
-        <div style="display:flex;gap:4px"><button class="btn btn-ghost btn-xs" onclick="closeModal('mod-client-detail');openEditBilan(${id},'${b.id}')">✏️</button><button class="btn btn-danger btn-xs" onclick="deleteBilan(${id},'${b.id}')">🗑</button></div>
-      </div>
-      ${b.content?`<div style="font-size:12px;line-height:1.7;white-space:pre-wrap;max-height:140px;overflow:hidden;color:var(--muted);cursor:pointer" onclick="viewBilanFull(${id},'${b.id}')" title="Cliquer pour voir en entier">${b.content.slice(0,400)}${b.content.length>400?'...':''}</div>${b.content.length>400?'<div style="font-size:10px;color:var(--red);cursor:pointer;margin-top:2px" onclick="viewBilanFull('+id+',\''+b.id+'\')">▼ Voir en entier</div>':''}`:''}
-      ${b.url?`<a href="${b.url}" target="_blank" class="btn btn-ghost btn-xs" style="margin-top:8px;display:inline-flex">📎 Ouvrir le document</a>`:''}
-    </div>`;
-  });
+  const lw=_measSorted(c).filter(m=>m.poids).pop();
+  const chip=(ic,l,v)=>v?`<div class="cf-info"><span>${ic}</span><div><small>${l}</small><b>${v}</b></div></div>`:'';
+  let h=`<div class="cf-hd">${avatarHTML(c,52)}<div style="flex:1;min-width:0">
+      <div class="cf-name">${c.prenom} <span style="color:var(--acc)">${c.nom}</span></div>
+      <div style="font-size:12px;color:var(--muted)">${[c.obj,c.level].filter(Boolean).join(' · ')} · <span class="badge ${bClass(c.status)}">${bLabel(c.status)}</span></div></div>
+    <button class="btn btn-ghost btn-xs" onclick="closeModal('mod-client-detail');openEditClient(${id})">✏️ Modifier</button></div>`;
+  h+=`<div class="cf-sec">Informations</div><div class="cf-grid">
+    ${chip('🎂','Âge',c.age?c.age+' ans':'')}${chip('⚧','Sexe',c.sexe||'')}${chip('📏','Taille',c.taille?c.taille+' cm':'')}
+    ${chip('⚖️',lw?'Poids · bilan du '+_mFmt(lw.date,1):'Poids',lw?_nb(lw.poids)+' kg':(c.poids?c.poids+' kg':''))}
+    ${chip('🎯','Objectif',c.obj||'')}${chip('📈','Niveau',c.level||'')}${chip('📧','Email',c.email?_escT(c.email):'')}${chip('📱','Téléphone',c.tel?_escT(c.tel):'')}</div>
+    ${c.notes?`<div class="cf-notes">📋 ${_escT(c.notes)}</div>`:''}`;
+  h+=`<div class="cf-sec">Accès à l'appli</div>
+    <div class="cf-acc ${accessOn?'on':'off'}"><div><b>${accessOn?'🟢 Accès activé':'🔴 Accès désactivé'}</b>
+      <small>${accessOn?'Le coaché peut se connecter à son espace':'Le coaché ne peut plus se connecter'}${c.dob?` · Mot de passe : <strong>${getClientPwd(c)}</strong>`:''}</small></div>
+      <button class="btn ${accessOn?'btn-danger':'btn-green'} btn-xs" onclick="toggleClientAccess(${id})">${accessOn?'🔒 Désactiver':'🔓 Activer'}</button></div>`;
+  h+=`<div class="cf-sec" style="display:flex;align-items:center;justify-content:space-between">Documents<button class="btn btn-ghost btn-xs" onclick="openAddClientDoc(${id})">+ Ajouter</button></div>
+    ${(c.docs&&c.docs.length)?c.docs.map(d=>`<div class="client-doc-item"><span style="font-size:16px">${(d.type||'📄').split(' ')[0]}</span><div style="flex:1;min-width:0"><div style="font-weight:700">${_escT(d.name)}</div>${d.desc?`<div style="font-size:10px;color:var(--muted)">${_escT(d.desc)}</div>`:''}</div>${d.url?`<a href="${_escT(d.url)}" target="_blank" rel="noopener" class="btn btn-ghost btn-xs">Ouvrir</a>`:''}${d.fileData?`<button class="btn btn-ghost btn-xs" onclick="viewPdfDoc('${d.id}','${_escT((d.name||'').replace(/'/g,''))}')">Ouvrir</button>`:''}<button class="btn btn-danger btn-xs" onclick="deleteClientDoc(${id},'${d.id}')" aria-label="Supprimer">🗑</button></div>`).join('')
+      :`<div style="font-size:12px;color:var(--muted);font-style:italic">Aucun document (contrat, questionnaire de santé, facture…).</div>`}`;
+  h+=`<button class="btn btn-red cf-go" onclick="closeModal('mod-client-detail');_goSuivi(${id})">📈 Voir son suivi (bilans, séances, nutrition) →</button>
+    <div class="cf-danger"><button class="btn btn-danger btn-xs" onclick="deleteClient(${id})">🗑 Supprimer ce coaché</button></div>`;
   $('mcd-content').innerHTML=h;
   openModal('mod-client-detail');
 }
-
+function _goSuivi(id){ const b=document.querySelector(".snav[onclick*=\"'suivi'\"]"); suiviSelectedClient=id; cTab('suivi',b); }
 function toggleClientAccess(id){
   const c=S.clients.find(x=>x.id===id);if(!c)return;
   const newVal=c.accessEnabled===false?true:false;
@@ -3420,7 +3418,7 @@ function viewBilanFull(cid,bid){
       <div><div style="font-family:'Oswald',sans-serif;font-size:18px;font-weight:700">${b.type}</div>
       <div style="font-size:11px;color:var(--muted)">${c?c.prenom+' '+c.nom:''} · ${b.date}</div></div>
       <div style="display:flex;gap:4px">
-        <button class="btn btn-ghost btn-xs" onclick="closeGenericModal();openEditBilan(${cid},'${bid}')">✏️ Modifier</button>
+        <button class="btn btn-ghost btn-xs" onclick="closeGenericModal();openBilan(${cid},'${bid}')">✏️ Modifier</button>
       </div>
     </div>
     ${b.url?`<a href="${b.url}" target="_blank" class="btn btn-ghost btn-xs" style="margin-bottom:10px;display:inline-flex">📎 Document joint</a>`:''}
@@ -3466,45 +3464,20 @@ function deleteClient(id){
   const c=S.clients.find(x=>x.id===id);if(!c)return;
   confirm2(`Supprimer ${c.prenom} ${c.nom} ?`,`Ses programmes et logs seront supprimés.`,()=>{
     S.clients=S.clients.filter(x=>x.id!==id);S.programmes=S.programmes.filter(p=>p.clientId!==id);delete S.logs[id];
-    saveState();renderStats();renderDashboard();renderFullClients();showToast(`${c.prenom} supprimé(e)`);
+    saveState();renderStats();renderDashboard();renderFullClients();closeModal('mod-client-detail');showToast(`${c.prenom} supprimé(e)`);
   });
 }
 function renderFullClients(){
   const el=$('full-clist');
   if(!S.clients.length){el.innerHTML=`<div class="empty"><div class="ei">👥</div><div class="et">Aucun coaché</div></div>`;return;}
   el.innerHTML=S.clients.map(c=>{
-    const _acc=c.accessEnabled!==false;
-    return `
-    <div class="panel">
-      <div class="panel-hd">
-        <div style="display:flex;align-items:center;gap:10px">${avatarHTML(c,42)}<div><div style="font-size:15px;font-weight:800">${c.prenom} ${c.nom} ${!_acc?'<span style="font-size:10px;color:#ef4444;font-weight:700">🔒 Accès désactivé</span>':''}</div><div style="font-size:11px;color:var(--muted)">${c.obj} · ${c.level}</div></div></div>
-        <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">
-          <span class="badge ${bClass(c.status)}">${bLabel(c.status)}</span>
-          <button class="btn btn-red btn-xs" onclick="openClientDetail(${c.id})">👤 Fiche</button>
-          <button class="btn btn-ghost btn-xs" onclick="openEditClient(${c.id})">✏️</button>
-          <button class="btn btn-ghost btn-xs" onclick="openBuilderFor(${c.id})">📋 Prog</button>
-          <button class="btn btn-info btn-xs" onclick="openAddBilan(${c.id})">+ Bilan</button>
-          <button class="btn btn-info btn-xs" onclick="openMesure(${c.id})">📏 Mesures</button>
-          <button class="btn btn-info btn-xs" onclick="openExoDictionary(${c.id})">📖 Dico</button>
-          <button class="btn ${_acc?'btn-danger':'btn-green'} btn-xs" onclick="toggleClientAccess(${c.id})">${_acc?'🔒':'🔓'}</button>
-          <button class="btn btn-danger btn-xs" onclick="deleteClient(${c.id})">🗑</button>
-        </div>
-      </div>
-      <div class="panel-body">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px">
-          ${c.age?`<span>🎂 <strong>${c.age} ans</strong></span>`:''}${c.poids?`<span>⚖️ <strong>${c.poids} kg</strong></span>`:''}${c.taille?`<span>📏 <strong>${c.taille} cm</strong></span>`:''}${c.email?`<span>📧 <strong>${c.email}</strong></span>`:''}${c.tel?`<span>📱 <strong>${c.tel}</strong></span>`:''}<span>🔑 MDP actif: <strong style='color:var(--warn)'>${getClientPwd(c)}</strong>${c.manualPwd?" <span style='font-size:10px;color:var(--muted)'>(manuel)</span>":" <span style='font-size:10px;color:var(--muted)'>(auto JJMM)</span>"}</span>
-        </div>
-        ${c.notes?`<div style="margin-top:8px;font-size:11px;color:var(--muted);background:var(--s2);border-radius:5px;padding:7px 10px">📋 ${c.notes}</div>`:''}
-        <div class="client-docs-section">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-            <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:800">📄 Documents personnels</div>
-            <button class="btn btn-ghost btn-xs" onclick="openAddClientDoc(${c.id})">+ Ajouter</button>
-          </div>
-          ${(c.docs&&c.docs.length)?c.docs.map(d=>`<div class="client-doc-item"><span style="font-size:16px">${d.type.split(' ')[0]}</span><div style="flex:1"><div style="font-weight:700">${d.name}</div>${d.desc?`<div style="font-size:10px;color:var(--muted)">${d.desc}</div>`:''}${d.fileData?`<div style="font-size:9px;color:var(--info)">📎 PDF · ${((d.fileSize||0)/1024).toFixed(0)} Ko</div>`:''}</div>${d.fileData?`<button class="btn btn-info btn-xs" onclick="viewPdfDoc('${d.id}','${(d.name||'').replace(/'/g,"\\'")}')">👁 Voir</button>`:`<a href="${d.url}" target="_blank" class="btn btn-ghost btn-xs">Ouvrir</a>`}<button class="btn btn-danger btn-xs" onclick="deleteClientDoc(${c.id},'${d.id}')">🗑</button></div>`).join(''):'<div style="font-size:11px;color:var(--muted);font-style:italic">Aucun document. Clique "+ Ajouter".</div>'}
-        </div>
-        ${(()=>{const _bils=(S.bilans&&S.bilans[c.id])||[];return _bils.length?`<div style="margin-top:8px"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:800">📋 Bilans (${_bils.length})</div></div>${_bils.slice(0,3).map(b=>`<div style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--s3);cursor:pointer" onclick="viewBilanFull(${c.id},'${b.id}')"><span style="font-size:10px;font-weight:700">${b.type}</span><span style="font-size:10px;color:var(--muted)">${b.date}</span><span style="font-size:9px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(b.content||'').slice(0,60)}</span></div>`).join('')}${_bils.length>3?`<div style="font-size:10px;color:var(--red);margin-top:4px;cursor:pointer" onclick="openClientDetail(${c.id})">+ ${_bils.length-3} autre${_bils.length-3>1?'s':''}...</div>`:''}</div>`:''})()}
-      </div>
-    </div>`;
+    const _acc=c.accessEnabled!==false, nd=(c.docs||[]).length;
+    return `<button type="button" class="panel cf-card" onclick="openClientDetail(${c.id})" aria-label="Ouvrir la fiche de ${_escT(c.prenom)} ${_escT(c.nom)}">
+      ${avatarHTML(c,42)}
+      <div class="cf-card-t"><div class="cf-card-n">${_escT(c.prenom)} ${_escT(c.nom)} ${!_acc?'<span class="cf-lock">🔒 Accès désactivé</span>':''}</div>
+        <div class="cf-card-m">${[c.obj,c.level,c.age?c.age+' ans':'',c.tel||c.email||''].filter(Boolean).map(_escT).join(' · ')}</div>
+        ${nd?`<div class="cf-card-m">📄 ${nd} document${nd>1?'s':''}</div>`:''}</div>
+      <span class="badge ${bClass(c.status)}">${bLabel(c.status)}</span><span class="cf-card-go" aria-hidden="true">›</span></button>`;
   }).join('');
 }
 
@@ -6612,12 +6585,13 @@ function renderSuiviDashboard(cid){
       <div style="font-size:16px;font-weight:800">${c.prenom} ${c.nom}</div>
       <div style="font-size:11px;color:var(--muted)">${c.obj||'—'}${c.email?' · '+c.email:''}</div>
     </div>
-    <div style="margin-left:auto;display:flex;gap:6px">
-      <button class="btn btn-info btn-xs" onclick="openMesure(${c.id})">+ Mesures</button>
+    <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="btn btn-red btn-xs" onclick="openBilan(${c.id})">+ Bilan</button>
       <button class="btn btn-ghost btn-xs" onclick="showNotifModal(${c.id})">🔔 Notifier</button>
       <button class="btn btn-ghost btn-xs" onclick="openExoDictionary(${c.id})">📖 Dictionnaire</button>
       <button class="btn btn-ghost btn-xs" onclick="setNutritionTargets(${c.id})">🍽 Objectifs nutrition</button>
       <button class="btn btn-ghost btn-xs" onclick="exportAnalysisPDF(${c.id})">📄 PDF Bilan</button>
+      <button class="btn btn-ghost btn-xs" onclick="openClientDetail(${c.id})">👤 Sa fiche</button>
     </div>
   </div>`;
 
@@ -6635,7 +6609,7 @@ function renderSuiviDashboard(cid){
         <div style="font-weight:700;font-size:12px;color:var(--warn)">Bilan mi-parcours recommandé !</div>
         <div style="font-size:10px;color:var(--muted)">Le programme est à ${completionPct}% — c'est le moment idéal pour faire un point avec ${c.prenom}.</div>
       </div>
-      <button class="btn btn-ghost btn-xs" onclick="openMesure(${cid})" style="border-color:var(--warn);color:var(--warn)">📏 Faire le bilan</button>
+      <button class="btn btn-ghost btn-xs" onclick="openBilan(${cid})" style="border-color:var(--warn);color:var(--warn)">📋 Faire le bilan</button>
     </div>`;
   }
 
@@ -6669,6 +6643,10 @@ function renderSuiviDashboard(cid){
     <div class="sd-stat"><div class="sd-stat-val">${totalVolume>1000?(totalVolume/1000).toFixed(1)+'t':totalVolume+'kg'}</div><div class="sd-stat-lbl">Volume total</div></div>
     <div class="sd-stat"><div class="sd-stat-val">${totalSeries}</div><div class="sd-stat-lbl">Séries totales</div></div>
   </div>`;
+
+  // ── BILANS ──
+  h+=`<div class="sd-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">📋 BILANS <button class="btn btn-red btn-xs" onclick="openBilan(${cid})">+ Bilan</button></div>`;
+  h+=_bilanHistory(c);
 
   // ── WEEK UNLOCK ──
   const cProgs=S.programmes.filter(p=>p.clientId===cid&&p.weeks&&p.weeks.length);
@@ -7289,7 +7267,7 @@ async function saveDoc(){
     if(!S.documents)S.documents=[];S.documents.push(docObj);
   }
   saveState();closeModal('mod-doc');clearDocFile();
-  if(cid){renderFullClients();}else{renderDocsCoach();}
+  if(cid){renderFullClients();if($('mod-client-detail').classList.contains('open'))openClientDetail(cid);}else{renderDocsCoach();}
   showToast('📄 Document ajouté !',true);
 }
 
@@ -7299,7 +7277,7 @@ function deleteClientDoc(cid,docId){
     if(c&&c.docs){
       c.docs=c.docs.filter(d=>d.id!==docId);
     }
-    saveState();renderFullClients();showToast('Document supprimé');
+    saveState();renderFullClients();if($('mod-client-detail').classList.contains('open'))openClientDetail(cid);showToast('Document supprimé');
   });
 }
 
@@ -7357,20 +7335,75 @@ function showNotifModal(clientId){
   notifyClient(clientId,'Message de Robin',msg.trim());
 }
 
-function openMesure(cid){
+// ── BILAN (un seul formulaire : date, type, poids, mensurations, composition, compte rendu, document) ──
+const _MM_F=['poids','poitrine','taille','hanches','bras','cuisse','mollet','mg','mb'];
+function _bilMesures(c){ (c.measurements||[]).forEach((m,i)=>{ if(!m.id) m.id='m'+(_mDate(m.date)||0)+'_'+i; }); return c.measurements||[]; }
+function openBilan(cid,bid,mid){
   const c=S.clients.find(x=>x.id===cid);if(!c)return;
-  $('mm-cid').value=cid;$('mm-sub').textContent=`Mesures pour ${c.prenom} ${c.nom}`;
-  $('mm-date').value=new Date().toISOString().split('T')[0];
-  ['poids','poitrine','taille','hanches','bras','cuisse','mollet','mg','mb'].forEach(f=>$('mm-'+f).value='');
+  const ms=_bilMesures(c), b=bid?((S.bilans||{})[cid]||[]).find(x=>x.id===bid):null;
+  const m=b&&b.mid?ms.find(x=>x.id===b.mid):(mid?ms.find(x=>x.id===mid):null);
+  $('mm-cid').value=cid; $('mm-bid').value=b?b.id:''; $('mm-mid').value=m?m.id:'';
+  $('mm-title').textContent=b||m?'Modifier le bilan':'Nouveau bilan'; $('mm-sub').textContent=`${c.prenom} ${c.nom}`;
+  const d=(b&&b.date)||(m&&m.date)||new Date().toISOString().split('T')[0];
+  $('mm-date').value=/^\d{4}-\d{2}-\d{2}/.test(d)?d.slice(0,10):(()=>{const t=_mDate(d);return t?new Date(t).toISOString().split('T')[0]:'';})();
+  const first=!((S.bilans||{})[cid]||[]).length&&!ms.length;
+  $('mm-type').value=(b&&b.type)||(first?'📋 Bilan initial':'📝 Suivi mensuel');
+  _MM_F.forEach(f=>$('mm-'+f).value=m&&m[f]!=null?m[f]:'');
+  $('mm-content').value=b?b.content||'':''; $('mm-url').value=b?b.url||'':'';
   openModal('mod-mesure');
 }
+function openMesure(cid){ openBilan(cid); }
+function openAddBilan(cid){ openBilan(cid); }
+function openEditBilan(cid,bid){ openBilan(cid,bid); }
 function saveMesure(){
   const cid=parseInt($('mm-cid').value);const c=S.clients.find(x=>x.id===cid);if(!c)return;
-  if(!c.measurements)c.measurements=[];
-  c.measurements.push({date:$('mm-date').value||new Date().toLocaleDateString('fr-FR'),poids:parseFloat($('mm-poids').value)||null,poitrine:parseFloat($('mm-poitrine').value)||null,taille:parseFloat($('mm-taille').value)||null,hanches:parseFloat($('mm-hanches').value)||null,bras:parseFloat($('mm-bras').value)||null,cuisse:parseFloat($('mm-cuisse').value)||null,mollet:parseFloat($('mm-mollet').value)||null,mg:parseFloat($('mm-mg').value)||null,mb:parseInt($('mm-mb').value)||null});
+  if(!c.measurements)c.measurements=[]; if(!S.bilans)S.bilans={}; if(!S.bilans[cid])S.bilans[cid]=[];
+  const date=$('mm-date').value||new Date().toISOString().split('T')[0];
+  const vals={}; _MM_F.forEach(f=>{ const v=f==='mb'?parseInt($('mm-'+f).value):parseFloat($('mm-'+f).value); vals[f]=isNaN(v)?null:v; });
+  const hasNums=_MM_F.some(f=>vals[f]!=null), content=$('mm-content').value, url=$('mm-url').value.trim();
+  const bidIn=$('mm-bid').value, midIn=$('mm-mid').value;
+  if(!hasNums&&!content.trim()&&!url&&!bidIn&&!midIn){ showToast('Remplis au moins une mesure ou le compte rendu'); return; }
+  _bilMesures(c);
+  let m=midIn?c.measurements.find(x=>x.id===midIn):null;
+  if(m){ if(hasNums) Object.assign(m,vals,{date}); else { c.measurements=c.measurements.filter(x=>x!==m); m=null; } }
+  else if(hasNums){ m=Object.assign({id:'m'+Date.now(),date},vals); c.measurements.push(m); }
+  let b=bidIn?S.bilans[cid].find(x=>x.id===bidIn):null;
+  const bd={type:$('mm-type').value,date,content,url,mid:m?m.id:null};
+  if(b) Object.assign(b,bd); else { b=Object.assign({id:'b'+Date.now()},bd); S.bilans[cid].push(b); }
+  if(m) m.bid=b.id;
   // le poids le plus récent devient le poids de la fiche
-  const lw=_measSorted(c).filter(m=>m.poids).pop(); if(lw) c.poids=lw.poids;
-  saveState();closeModal('mod-mesure');renderSuivi();showToast('📏 Mesures enregistrées !',true);
+  const lw=_measSorted(c).filter(x=>x.poids).pop(); if(lw) c.poids=lw.poids;
+  saveState();closeModal('mod-mesure');suiviSelectedClient=cid;renderSuivi();showToast('📋 Bilan enregistré !',true);
+}
+function deleteBilan(cid,bid){
+  confirm2('Supprimer ce bilan ?','Ses mesures seront supprimées aussi.',()=>{
+    const c=S.clients.find(x=>x.id===cid); const b=((S.bilans||{})[cid]||[]).find(x=>x.id===bid);
+    if(c&&b&&b.mid) c.measurements=(c.measurements||[]).filter(m=>m.id!==b.mid);
+    if(S.bilans&&S.bilans[cid])S.bilans[cid]=S.bilans[cid].filter(x=>x.id!==bid);
+    saveState();showToast('Bilan supprimé');renderSuivi();
+  });
+}
+function deleteMesureOnly(cid,mid){
+  confirm2('Supprimer ces mesures ?','',()=>{ const c=S.clients.find(x=>x.id===cid); if(c) c.measurements=(c.measurements||[]).filter(m=>m.id!==mid); saveState();showToast('Mesures supprimées');renderSuivi(); });
+}
+// historique : chaque bilan avec ses chiffres ; les anciennes mesures saisies seules y apparaissent aussi
+function _bilanHistory(c){
+  const cid=c.id, ms=_bilMesures(c), bl=((S.bilans||{})[cid]||[]);
+  const linked=new Set(bl.map(b=>b.mid).filter(Boolean));
+  const items=bl.map(b=>({b,m:b.mid?ms.find(x=>x.id===b.mid):null,d:b.date})).concat(ms.filter(m=>!linked.has(m.id)).map(m=>({b:null,m,d:m.date})));
+  items.sort((x,y)=>_mDate(y.d)-_mDate(x.d));
+  if(!items.length) return `<div style="font-size:12px;color:var(--muted);font-style:italic;margin-bottom:10px">Aucun bilan pour l'instant. Touche « + Bilan » pour faire le premier.</div>`;
+  const chip=(l,v,u,col)=>v!=null&&v!==''?`<span class="bh-chip" style="--tc:${col}"><b>${_nb(v)}</b> ${u}<small>${l}</small></span>`:'';
+  return items.map(({b,m})=>{
+    const nums=m?[chip('poids',m.poids,'kg','#38bdf8'),chip('masse grasse',m.mg,'%','#f59e0b'),chip('tour de taille',m.taille,'cm','#a78bfa'),chip('métabolisme',m.mb,'kcal','#f472b6')].join(''):'';
+    return `<div class="bh-item">
+      <div class="bh-hd"><div><b>${b?_escT(b.type):'📏 Mesures'}</b> <small>· ${_mFmt(b?b.date:m.date)}</small></div>
+        <div style="display:flex;gap:4px"><button class="btn btn-ghost btn-xs" onclick="${b?`openBilan(${cid},'${b.id}')`:`openBilan(${cid},null,'${m.id}')`}" aria-label="Modifier">✏️</button>
+        <button class="btn btn-danger btn-xs" onclick="${b?`deleteBilan(${cid},'${b.id}')`:`deleteMesureOnly(${cid},'${m.id}')`}" aria-label="Supprimer">🗑</button></div></div>
+      ${nums?`<div class="bh-nums">${nums}</div>`:''}
+      ${b&&b.content?`<div class="bh-txt" onclick="viewBilanFull(${cid},'${b.id}')" title="Voir en entier">${_escT(b.content.slice(0,260))}${b.content.length>260?'…':''}</div>`:''}
+      ${b&&b.url?`<a href="${_escT(b.url)}" target="_blank" rel="noopener" class="btn btn-ghost btn-xs" style="margin-top:6px;display:inline-flex">📎 Ouvrir le document</a>`:''}
+    </div>`; }).join('');
 }
 
 // ── RESOURCES ──
