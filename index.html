@@ -1434,6 +1434,28 @@ img.brand-logo.lt{display:none}body.light-theme img.brand-logo.dk{display:none}b
 .bh-chip{display:inline-flex;align-items:baseline;gap:3px;padding:4px 9px;border-radius:999px;font-size:11px;background:color-mix(in srgb,var(--tc) 13%,transparent);border:1px solid color-mix(in srgb,var(--tc) 40%,transparent)}
 .bh-chip b{color:var(--tc);font-size:12.5px}.bh-chip small{color:var(--muted);font-size:10px;margin-left:3px}
 .bh-txt{margin-top:8px;font-size:12px;line-height:1.6;color:var(--muted);white-space:pre-wrap;cursor:pointer;max-height:6.4em;overflow:hidden}
+
+/* suivi : en-tête avec actions visibles, puis onglets */
+.sd-top{margin-bottom:12px}
+.sd-id{display:flex;align-items:center;gap:12px;margin-bottom:12px}.sd-id-n{font-size:18px;font-weight:800}.sd-id-m{font-size:12px;color:var(--muted)}
+.sd-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sd-act{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--ac) 35%,var(--border));background:color-mix(in srgb,var(--ac) 9%,var(--s1));color:var(--text);font:inherit;text-align:left;cursor:pointer;transition:transform .15s,background .15s}
+.sd-act:hover{background:color-mix(in srgb,var(--ac) 16%,var(--s1));transform:translateY(-1px)}
+.sd-act-ic{flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;font-size:17px;background:color-mix(in srgb,var(--ac) 20%,transparent)}
+.sd-act-t{min-width:0}.sd-act-t b{display:block;font-size:13px}.sd-act-t small{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd-act-main{grid-column:span 2;background:var(--ac);border-color:var(--ac);color:#0f1a08}
+.sd-act-main:hover{background:color-mix(in srgb,var(--ac) 88%,#fff)}
+.sd-act-main .sd-act-ic{background:rgba(0,0,0,.14)}.sd-act-main small{color:rgba(15,26,8,.72)}.sd-act-main b{font-size:14.5px}
+.sd-tabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px;margin:4px 0 12px;border-radius:14px;background:var(--s1);border:1px solid var(--border);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.sd-tabs::-webkit-scrollbar{display:none}
+.sd-tab{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border:0;border-radius:10px;background:none;color:var(--muted);font:700 12.5px inherit;cursor:pointer;white-space:nowrap}
+.sd-tab.on{background:var(--acc);color:#0f1a08}
+.sd-tab-n{font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:rgba(127,127,127,.2)}
+.sd-tab.on .sd-tab-n{background:rgba(0,0,0,.15)}
+.sd-tab-new .sd-tab-n{background:#ef4444;color:#fff}
+.sd-empty{font-size:12.5px;color:var(--muted);font-style:italic;padding:14px 4px}
+.sd-exo-find{margin-bottom:10px}.sd-exo-find input{width:100%}
+@media(max-width:720px){.sd-acts{grid-template-columns:repeat(2,1fr)}.sd-act:last-child{grid-column:span 2}.sd-act{padding:9px 10px}.sd-act-ic{width:30px;height:30px}}
 .iso-stage:not(.g3d-ready) .g3d-only{display:none}
 .iso-tall .iso-svg{height:min(88vh,780px)}
 .iso-svg{transition:height .35s ease}
@@ -6579,21 +6601,18 @@ function renderSuiviDashboard(cid){
   const logEntries=Object.values(logs).sort((a,b)=>parseDateFR(b.date)-parseDateFR(a.date));
   const measurements=c.measurements||[];
 
-  let h=`<div class="sd-header">
-    <div>${avatarHTML(c)}</div>
-    <div>
-      <div style="font-size:16px;font-weight:800">${c.prenom} ${c.nom}</div>
-      <div style="font-size:11px;color:var(--muted)">${c.obj||'—'}${c.email?' · '+c.email:''}</div>
-    </div>
-    <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
-      <button class="btn btn-red btn-xs" onclick="openBilan(${c.id})">+ Bilan</button>
-      <button class="btn btn-ghost btn-xs" onclick="showNotifModal(${c.id})">🔔 Notifier</button>
-      <button class="btn btn-ghost btn-xs" onclick="openExoDictionary(${c.id})">📖 Dictionnaire</button>
-      <button class="btn btn-ghost btn-xs" onclick="setNutritionTargets(${c.id})">🍽 Objectifs nutrition</button>
-      <button class="btn btn-ghost btn-xs" onclick="exportAnalysisPDF(${c.id})">📄 PDF Bilan</button>
-      <button class="btn btn-ghost btn-xs" onclick="openClientDetail(${c.id})">👤 Sa fiche</button>
-    </div>
-  </div>`;
+  const nbNew=((S.feedbacks||{})[cid]||[]).filter(f=>!f.read).length;
+  const act=(ic,t,sub,col,on,main)=>`<button type="button" class="sd-act${main?' sd-act-main':''}" style="--ac:${col}" onclick="${on}"><span class="sd-act-ic">${ic}</span><span class="sd-act-t"><b>${t}</b><small>${sub}</small></span></button>`;
+  let h=`<div class="sd-top"><div class="sd-id">${avatarHTML(c,46)}<div style="min-width:0"><div class="sd-id-n">${c.prenom} ${c.nom}</div><div class="sd-id-m">${[c.obj,c.level].filter(Boolean).join(' · ')||'—'}</div></div></div>
+    <div class="sd-acts">
+      ${act('📋','Nouveau bilan','Poids, mensurations, compte rendu','#7cc243',`openBilan(${c.id})`,1)}
+      ${act('🍽','Nutrition','Objectifs du jour','#2dd4bf',`setNutritionTargets(${c.id})`)}
+      ${act('🔔','Notifier','Envoyer un message','#f59e0b',`showNotifModal(${c.id})`)}
+      ${act('📖','Perfs','Dictionnaire','#818cf8',`openExoDictionary(${c.id})`)}
+      ${act('📄','PDF bilan','Exporter','#38bdf8',`exportAnalysisPDF(${c.id})`)}
+      ${act('👤','Sa fiche','Infos, accès, docs','#94a3b8',`openClientDetail(${c.id})`)}
+    </div></div>`;
+  const HEAD=h; h=''; const P={};
 
   // ── GLOBAL STATS ──
   const cProgsAll=S.programmes.filter(p=>p.clientId===cid&&p.weeks);
@@ -6644,10 +6663,12 @@ function renderSuiviDashboard(cid){
     <div class="sd-stat"><div class="sd-stat-val">${totalSeries}</div><div class="sd-stat-lbl">Séries totales</div></div>
   </div>`;
 
+  P.vue=h; h='';
   // ── BILANS ──
-  h+=`<div class="sd-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">📋 BILANS <button class="btn btn-red btn-xs" onclick="openBilan(${cid})">+ Bilan</button></div>`;
+  h+=`<div class="sd-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">📋 BILANS <button class="btn btn-red btn-xs" onclick="openBilan(${cid})">+ Nouveau bilan</button></div>`;
   h+=_bilanHistory(c);
 
+  P.bilans=h; h='';
   // ── WEEK UNLOCK ──
   const cProgs=S.programmes.filter(p=>p.clientId===cid&&p.weeks&&p.weeks.length);
   if(cProgs.length){
@@ -6665,9 +6686,11 @@ function renderSuiviDashboard(cid){
     });
   }
 
+  P.seances=h; h='';
   // ── ADVANCED EXERCISE ANALYTICS ──
   h+=renderAdvancedAnalytics(cid);
 
+  P.exos=h; h='';
   // ── MENSURATIONS ──
   if(measurements.length){
     h+=`<div class="sd-section-title">📏 MENSURATIONS</div>`;
@@ -6675,6 +6698,7 @@ function renderSuiviDashboard(cid){
     h+=`<table class="mesure-tbl"><thead><tr><th>Date</th><th>Poids</th><th>Poitrine</th><th>Taille</th><th>Hanches</th><th>Bras</th><th>Cuisse</th>${measurements.some(m=>m.mg||m.mb)?'<th>% MG</th><th>Métab.</th>':''}</tr></thead><tbody>${measurements.slice(-5).reverse().map(m=>`<tr><td>${m.date}</td><td style="font-family:'Oswald',sans-serif">${m.poids||'—'} kg</td><td>${m.poitrine||'—'}</td><td>${m.taille||'—'}</td><td>${m.hanches||'—'}</td><td>${m.bras||'—'}</td><td>${m.cuisse||'—'}</td>${measurements.some(x=>x.mg||x.mb)?`<td>${m.mg?m.mg+' %':'—'}</td><td>${m.mb?m.mb+' kcal':'—'}</td>`:''}</tr>`).join('')}</tbody></table>`;
   }
 
+  P.bilans+=h; h='';
   // ── FEEDBACKS COACHÉ ──
   const clientFeedbacks=(S.feedbacks||{})[cid]||[];
   if(clientFeedbacks.length){
@@ -6695,6 +6719,7 @@ function renderSuiviDashboard(cid){
     saveState();
   }
 
+  P.retours=h; h='';
   // ── SÉANCES REMPLIES ──
   const feelMap2=['','😓','😐','🙂','💪','🔥'];
   if(logEntries.length){
@@ -6725,7 +6750,33 @@ function renderSuiviDashboard(cid){
     });
   }
 
-  el.innerHTML=h;
+  P.seances+=h;
+  el.innerHTML=HEAD+_sdTabsHTML(cid,c,P,nbNew);
+}
+
+// onglets du suivi : une seule section à la fois, plus besoin de tout faire défiler
+let _sdTab='vue';
+function _sdTabsHTML(cid,c,P,nbNew){
+  // aperçu : le dernier bilan en tête de la vue d'ensemble
+  const first=_bilanHistory(c,1);
+  const lastB=first?`<div class="sd-section-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">🕒 DERNIER BILAN <button class="btn btn-ghost btn-xs" onclick="sdTab('bilans')">Tout voir →</button></div>${first}`:'';
+  const nLogs=Object.keys(S.logs[cid]||{}).length, nBil=((S.bilans||{})[cid]||[]).length, nFb=((S.feedbacks||{})[cid]||[]).length;
+  const T=[['vue','Vue d’ensemble','',(P.vue||'')+lastB],['bilans','Bilans & mesures',nBil,P.bilans||''],['seances','Séances',nLogs,P.seances||''],
+    ['exos','Exercices','',P.exos?`<div class="sd-exo-find"><input type="search" placeholder="Rechercher un exercice…" oninput="sdFindExo(this.value)" aria-label="Rechercher un exercice"></div>${P.exos}`:`<div class="sd-empty">Les courbes de progression apparaîtront dès que ${_escT(c.prenom)} aura rempli des séances.</div>`],
+    ['retours','Retours',nbNew?`${nbNew} nouveau${nbNew>1?'x':''}`:nFb,P.retours||`<div class="sd-empty">Aucun retour de ${_escT(c.prenom)} pour l'instant.</div>`]];
+  if(!T.some(t=>t[0]===_sdTab)) _sdTab='vue';
+  return `<div class="sd-tabs" role="tablist">${T.map(t=>`<button type="button" role="tab" class="sd-tab${t[0]===_sdTab?' on':''}${t[0]==='retours'&&nbNew?' sd-tab-new':''}" data-t="${t[0]}" aria-selected="${t[0]===_sdTab}" onclick="sdTab('${t[0]}')">${t[1]}${t[2]!==''&&t[2]!=null?`<span class="sd-tab-n">${t[2]}</span>`:''}</button>`).join('')}</div>
+    ${T.map(t=>`<div class="sd-pane" data-t="${t[0]}" role="tabpanel"${t[0]===_sdTab?'':' hidden'}>${t[3]||'<div class="sd-empty">Rien à afficher pour l’instant.</div>'}</div>`).join('')}`;
+}
+function sdTab(t){
+  _sdTab=t;
+  document.querySelectorAll('#suivi-dashboard .sd-tab').forEach(b=>{ const on=b.dataset.t===t; b.classList.toggle('on',on); b.setAttribute('aria-selected',on); });
+  document.querySelectorAll('#suivi-dashboard .sd-pane').forEach(p=>p.hidden=p.dataset.t!==t);
+  const bar=document.querySelector('#suivi-dashboard .sd-tabs'); if(bar&&bar.getBoundingClientRect().top<0) bar.scrollIntoView({block:'start',behavior:'smooth'});
+}
+function sdFindExo(q){
+  q=(q||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  document.querySelectorAll('#suivi-dashboard .sd-exo-card').forEach(c=>{ const n=(c.querySelector('.sd-exo-name')?.textContent||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); c.style.display=!q||n.includes(q)?'':'none'; });
 }
 
 // ── ADVANCED ANALYTICS ENGINE ──
@@ -7387,11 +7438,11 @@ function deleteMesureOnly(cid,mid){
   confirm2('Supprimer ces mesures ?','',()=>{ const c=S.clients.find(x=>x.id===cid); if(c) c.measurements=(c.measurements||[]).filter(m=>m.id!==mid); saveState();showToast('Mesures supprimées');renderSuivi(); });
 }
 // historique : chaque bilan avec ses chiffres ; les anciennes mesures saisies seules y apparaissent aussi
-function _bilanHistory(c){
+function _bilanHistory(c,max){
   const cid=c.id, ms=_bilMesures(c), bl=((S.bilans||{})[cid]||[]);
   const linked=new Set(bl.map(b=>b.mid).filter(Boolean));
   const items=bl.map(b=>({b,m:b.mid?ms.find(x=>x.id===b.mid):null,d:b.date})).concat(ms.filter(m=>!linked.has(m.id)).map(m=>({b:null,m,d:m.date})));
-  items.sort((x,y)=>_mDate(y.d)-_mDate(x.d));
+  items.sort((x,y)=>_mDate(y.d)-_mDate(x.d)); if(max) items.splice(max);
   if(!items.length) return `<div style="font-size:12px;color:var(--muted);font-style:italic;margin-bottom:10px">Aucun bilan pour l'instant. Touche « + Bilan » pour faire le premier.</div>`;
   const chip=(l,v,u,col)=>v!=null&&v!==''?`<span class="bh-chip" style="--tc:${col}"><b>${_nb(v)}</b> ${u}<small>${l}</small></span>`:'';
   return items.map(({b,m})=>{
